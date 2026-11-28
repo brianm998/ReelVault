@@ -25,7 +25,7 @@ type = "agent"
 category = "developing"
 agent = "deep"
 budget = "4h"
-next = "test"
+next = "review"
 
 [step.test]
 type = "test"
@@ -42,15 +42,15 @@ suites = [
 ]
 max_rounds = 3
 on_red = "develop"
-next = "review"
+next = "land"
 
 [step.review]
 type = "agent"
 category = "review"
-agent = "light"
+agent = "deep"
 max_rounds = 2
 on_red = "develop"
-next = "land"
+next = "test"
 
 [step.land]
 type = "landing"
