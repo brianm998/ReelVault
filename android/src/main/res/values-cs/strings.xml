@@ -90,7 +90,7 @@
     <string name="grid_no_videos">Žádná videa</string>
     <string name="grid_processing">Zpracovávám…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">Žádné video neodpovídá „%1$s"</string>
+    <string name="grid_no_videos_match_search">Žádné video neodpovídá „%1$s“</string>
     <string name="grid_no_videos_with_keyword">Žádné video s tímto klíčovým slovem</string>
     <string name="grid_collection_empty">Tato kolekce je prázdná</string>
     <string name="grid_no_videos_in_library">Žádná videa v knihovně</string>
@@ -142,7 +142,7 @@
     <string name="local_not_connected_hint">Nepřipojeno — připojte se k serveru ReelVault pro nahrání</string>
     <string name="local_uploaded">Nahráno</string>
     <string name="local_video_access_denied">Přístup k videím odepřen</string>
-    <string name="local_permission_hint">Udělte oprávnění „Videa" v Nastavení → Aplikace → ReelVault → Oprávnění pro procházení místních videí.</string>
+    <string name="local_permission_hint">Udělte oprávnění „Videa“ v Nastavení → Aplikace → ReelVault → Oprávnění pro procházení místních videí.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Nahráno %1$d video</item>
         <item quantity="few">Nahrána %1$d videa</item>
@@ -541,13 +541,13 @@
     <string name="offline_download_button">Stáhnout pro offline</string>
     <string name="offline_downloaded_quality">Staženo jako</string>
     <string name="offline_downloading">Stahuji…</string>
-    <string name="offline_empty_desc">Pokud jste připojeni k serveru, zvolte „Stáhnout pro offline" u videa a sledujte ho zde bez připojení.</string>
+    <string name="offline_empty_desc">Pokud jste připojeni k serveru, zvolte „Stáhnout pro offline“ u videa a sledujte ho zde bez připojení.</string>
     <string name="offline_empty_title">Žádná stažená videa</string>
     <string name="offline_file_missing">Toto stažené video chybí v zařízení.</string>
     <string name="offline_quality_720p">720p (menší)</string>
     <string name="offline_quality_original">Originál</string>
     <string name="offline_quality_title">Kvalita stahování</string>
-    <string name="offline_remove_body">„%1$s" bude smazáno z tohoto zařízení.</string>
+    <string name="offline_remove_body">„%1$s“ bude smazáno z tohoto zařízení.</string>
     <string name="offline_remove_confirm">Odebrat</string>
     <string name="offline_remove_download">Odebrat stažené video</string>
     <string name="offline_remove_title">Odebrat stažené video?</string>
