@@ -6,13 +6,20 @@ plugins {
     kotlin("android") version "1.9.22"
 }
 
+// No androidTest sources exist, so don't create that component or its tasks.
+androidComponents {
+    beforeVariants { variantBuilder ->
+        variantBuilder.enableAndroidTest = false
+    }
+}
+
 android {
     namespace = "com.reelvault.android"
     compileSdk = 35
 
-    // :shared is a plain kotlin("jvm") module; lint's checkDependencies looks
-    // for a lint jar from it and fails ("Could not find jar for project
-    // :shared"). Lint only this module.
+    // Lint only this module, not :shared (a plain kotlin("jvm") module). This
+    // does not cover "Could not find jar for project :shared" in lint model
+    // tasks; shared/settings.gradle.kts fixes that.
     lint {
         checkDependencies = false
     }
