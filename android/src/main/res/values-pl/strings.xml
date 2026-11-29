@@ -90,7 +90,7 @@
     <string name="grid_no_videos">Brak filmów</string>
     <string name="grid_processing">Przetwarzanie…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">Brak filmów pasujących do „%1$s"</string>
+    <string name="grid_no_videos_match_search">Brak filmów pasujących do „%1$s”</string>
     <string name="grid_no_videos_with_keyword">Brak filmów z tym słowem kluczowym</string>
     <string name="grid_collection_empty">Ta kolekcja jest pusta</string>
     <string name="grid_no_videos_in_library">Brak filmów w bibliotece</string>
@@ -142,7 +142,7 @@
     <string name="local_not_connected_hint">Brak połączenia — połącz się z serwerem ReelVault, aby przesłać filmy</string>
     <string name="local_uploaded">Przesłano</string>
     <string name="local_video_access_denied">Odmowa dostępu do filmów</string>
-    <string name="local_permission_hint">Przyznaj uprawnienie „Filmy" w Ustawienia → Aplikacje → ReelVault → Uprawnienia, aby przeglądać lokalne filmy.</string>
+    <string name="local_permission_hint">Przyznaj uprawnienie „Filmy” w Ustawienia → Aplikacje → ReelVault → Uprawnienia, aby przeglądać lokalne filmy.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Przesłano %1$d film</item>
         <item quantity="few">Przesłano %1$d filmy</item>
@@ -539,13 +539,13 @@
     <string name="offline_download_button">Pobierz do trybu offline</string>
     <string name="offline_downloaded_quality">Pobrano jako</string>
     <string name="offline_downloading">Pobieranie…</string>
-    <string name="offline_empty_desc">Podczas połączenia z serwerem wybierz „Pobierz do trybu offline" przy dowolnym wideo, aby oglądać je tutaj bez połączenia.</string>
+    <string name="offline_empty_desc">Podczas połączenia z serwerem wybierz „Pobierz do trybu offline” przy dowolnym wideo, aby oglądać je tutaj bez połączenia.</string>
     <string name="offline_empty_title">Brak pobranych</string>
     <string name="offline_file_missing">To pobranie nie jest dostępne na urządzeniu.</string>
     <string name="offline_quality_720p">720p (mniejszy)</string>
     <string name="offline_quality_original">Oryginał</string>
     <string name="offline_quality_title">Jakość pobierania</string>
-    <string name="offline_remove_body">„%1$s" zostanie usunięty z tego urządzenia.</string>
+    <string name="offline_remove_body">„%1$s” zostanie usunięty z tego urządzenia.</string>
     <string name="offline_remove_confirm">Usuń</string>
     <string name="offline_remove_download">Usuń pobranie</string>
     <string name="offline_remove_title">Usunąć pobranie?</string>

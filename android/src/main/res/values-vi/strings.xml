@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">Chưa kết nối — kết nối với máy chủ ReelVault để tải lên</string>
     <string name="local_uploaded">Đã tải lên</string>
     <string name="local_video_access_denied">Quyền truy cập video bị từ chối</string>
-    <string name="local_permission_hint">Cấp quyền "Video" trong Cài đặt → Ứng dụng → ReelVault → Quyền để duyệt video cục bộ.</string>
+    <string name="local_permission_hint">Cấp quyền \"Video\" trong Cài đặt → Ứng dụng → ReelVault → Quyền để duyệt video cục bộ.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Đã tải lên %1$d video</item>
         <item quantity="other">Đã tải lên %1$d video</item>
@@ -515,13 +515,13 @@
     <string name="offline_download_button">Tải xuống để dùng ngoại tuyến</string>
     <string name="offline_downloaded_quality">Đã tải xuống dưới dạng</string>
     <string name="offline_downloading">Đang tải xuống…</string>
-    <string name="offline_empty_desc">Khi kết nối với máy chủ, chọn "Tải xuống để dùng ngoại tuyến" trên một video để xem nó ở đây mà không cần kết nối.</string>
+    <string name="offline_empty_desc">Khi kết nối với máy chủ, chọn \"Tải xuống để dùng ngoại tuyến\" trên một video để xem nó ở đây mà không cần kết nối.</string>
     <string name="offline_empty_title">Không có bản tải xuống</string>
     <string name="offline_file_missing">Bản tải xuống này bị thiếu trên thiết bị.</string>
     <string name="offline_quality_720p">720p (nhỏ hơn)</string>
     <string name="offline_quality_original">Gốc</string>
     <string name="offline_quality_title">Chất lượng tải xuống</string>
-    <string name="offline_remove_body">"%1$s" sẽ bị xóa khỏi thiết bị này.</string>
+    <string name="offline_remove_body">\"%1$s\" sẽ bị xóa khỏi thiết bị này.</string>
     <string name="offline_remove_confirm">Xóa</string>
     <string name="offline_remove_download">Xóa bản tải xuống</string>
     <string name="offline_remove_title">Xóa bản tải xuống?</string>

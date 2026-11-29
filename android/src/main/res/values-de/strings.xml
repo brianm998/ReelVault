@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">Nicht verbunden — verbinde dich mit einem ReelVault-Server zum Hochladen</string>
     <string name="local_uploaded">Hochgeladen</string>
     <string name="local_video_access_denied">Videozugriff verweigert</string>
-    <string name="local_permission_hint">Erteile die Berechtigung „Videos" unter Einstellungen → Apps → ReelVault → Berechtigungen, um lokale Videos zu durchsuchen.</string>
+    <string name="local_permission_hint">Erteile die Berechtigung „Videos“ unter Einstellungen → Apps → ReelVault → Berechtigungen, um lokale Videos zu durchsuchen.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d Video hochgeladen</item>
         <item quantity="other">%1$d Videos hochgeladen</item>
@@ -517,13 +517,13 @@
     <string name="offline_download_button">Für Offline herunterladen</string>
     <string name="offline_downloaded_quality">Heruntergeladen als</string>
     <string name="offline_downloading">Wird heruntergeladen…</string>
-    <string name="offline_empty_desc">Wähle bei einer Serververbindung „Für Offline herunterladen" bei einem Video, um es hier ohne Verbindung anzusehen.</string>
+    <string name="offline_empty_desc">Wähle bei einer Serververbindung „Für Offline herunterladen“ bei einem Video, um es hier ohne Verbindung anzusehen.</string>
     <string name="offline_empty_title">Keine Downloads</string>
     <string name="offline_file_missing">Dieser Download fehlt auf dem Gerät.</string>
     <string name="offline_quality_720p">720p (kleiner)</string>
     <string name="offline_quality_original">Original</string>
     <string name="offline_quality_title">Download-Qualität</string>
-    <string name="offline_remove_body">„%1$s" wird von diesem Gerät gelöscht.</string>
+    <string name="offline_remove_body">„%1$s“ wird von diesem Gerät gelöscht.</string>
     <string name="offline_remove_confirm">Entfernen</string>
     <string name="offline_remove_download">Download entfernen</string>
     <string name="offline_remove_title">Download entfernen?</string>

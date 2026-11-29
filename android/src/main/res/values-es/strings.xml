@@ -138,7 +138,7 @@
     <string name="local_not_connected_hint">Sin conexión — conéctate a un servidor de ReelVault para subir</string>
     <string name="local_uploaded">Subido</string>
     <string name="local_video_access_denied">Acceso a videos denegado</string>
-    <string name="local_permission_hint">Otorga el permiso "Videos" en Configuración → Aplicaciones → ReelVault → Permisos para explorar videos locales.</string>
+    <string name="local_permission_hint">Otorga el permiso \"Videos\" en Configuración → Aplicaciones → ReelVault → Permisos para explorar videos locales.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Se subió %1$d video</item>
         <item quantity="many">Se subieron %1$d videos</item>
@@ -528,13 +528,13 @@
     <string name="offline_download_button">Descargar para uso sin conexión</string>
     <string name="offline_downloaded_quality">Descargado como</string>
     <string name="offline_downloading">Descargando…</string>
-    <string name="offline_empty_desc">Mientras estés conectado a un servidor, elige "Descargar para uso sin conexión" en un video para verlo aquí sin conexión.</string>
+    <string name="offline_empty_desc">Mientras estés conectado a un servidor, elige \"Descargar para uso sin conexión\" en un video para verlo aquí sin conexión.</string>
     <string name="offline_empty_title">Sin descargas</string>
     <string name="offline_file_missing">Esta descarga no está disponible en el dispositivo.</string>
     <string name="offline_quality_720p">720p (más pequeño)</string>
     <string name="offline_quality_original">Original</string>
     <string name="offline_quality_title">Calidad de descarga</string>
-    <string name="offline_remove_body">"%1$s" se eliminará de este dispositivo.</string>
+    <string name="offline_remove_body">\"%1$s\" se eliminará de este dispositivo.</string>
     <string name="offline_remove_confirm">Eliminar</string>
     <string name="offline_remove_download">Eliminar descarga</string>
     <string name="offline_remove_title">¿Eliminar descarga?</string>

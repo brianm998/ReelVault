@@ -161,7 +161,7 @@
     <string name="local_not_connected_hint">Não conectado — conecte-se a um servidor ReelVault para enviar</string>
     <string name="local_uploaded">Enviado</string>
     <string name="local_video_access_denied">Acesso a vídeos negado</string>
-    <string name="local_permission_hint">Conceda a permissão "Vídeos" em Configurações → Apps → ReelVault → Permissões para explorar vídeos locais.</string>
+    <string name="local_permission_hint">Conceda a permissão \"Vídeos\" em Configurações → Apps → ReelVault → Permissões para explorar vídeos locais.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d vídeo enviado</item>
         <item quantity="other">%1$d vídeos enviados</item>
@@ -701,7 +701,7 @@
     <!-- offline_downloading: new -->
     <string name="offline_downloading">Baixando…</string>
     <!-- offline_empty_desc: new -->
-    <string name="offline_empty_desc">Enquanto conectado a um servidor, escolha "Baixar para uso offline" em um vídeo para assisti-lo aqui sem conexão.</string>
+    <string name="offline_empty_desc">Enquanto conectado a um servidor, escolha \"Baixar para uso offline\" em um vídeo para assisti-lo aqui sem conexão.</string>
     <!-- offline_empty_title: new -->
     <string name="offline_empty_title">Nenhum download</string>
     <!-- offline_file_missing: new -->
@@ -713,7 +713,7 @@
     <!-- offline_quality_title: new -->
     <string name="offline_quality_title">Qualidade do download</string>
     <!-- offline_remove_body: new -->
-    <string name="offline_remove_body">"%1$s" será excluído deste dispositivo.</string>
+    <string name="offline_remove_body">\"%1$s\" será excluído deste dispositivo.</string>
     <!-- offline_remove_confirm: new -->
     <string name="offline_remove_confirm">Remover</string>
     <!-- offline_remove_download: new -->

@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">Non connesso — connettiti a un server ReelVault per caricare</string>
     <string name="local_uploaded">Caricato</string>
     <string name="local_video_access_denied">Accesso ai video negato</string>
-    <string name="local_permission_hint">Concedi il permesso "Video" in Impostazioni → App → ReelVault → Autorizzazioni per sfogliare i video locali.</string>
+    <string name="local_permission_hint">Concedi il permesso \"Video\" in Impostazioni → App → ReelVault → Autorizzazioni per sfogliare i video locali.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d video caricato</item>
         <item quantity="other">%1$d video caricati</item>
@@ -517,13 +517,13 @@
     <string name="offline_download_button">Scarica per uso offline</string>
     <string name="offline_downloaded_quality">Scaricato come</string>
     <string name="offline_downloading">Download in corso…</string>
-    <string name="offline_empty_desc">Quando sei connesso a un server, scegli "Scarica per uso offline" su un video per guardarlo qui senza connessione.</string>
+    <string name="offline_empty_desc">Quando sei connesso a un server, scegli \"Scarica per uso offline\" su un video per guardarlo qui senza connessione.</string>
     <string name="offline_empty_title">Nessun download</string>
     <string name="offline_file_missing">Questo download non è presente sul dispositivo.</string>
     <string name="offline_quality_720p">720p (più leggero)</string>
     <string name="offline_quality_original">Originale</string>
     <string name="offline_quality_title">Qualità download</string>
-    <string name="offline_remove_body">"%1$s" verrà eliminato da questo dispositivo.</string>
+    <string name="offline_remove_body">\"%1$s\" verrà eliminato da questo dispositivo.</string>
     <string name="offline_remove_confirm">Rimuovi</string>
     <string name="offline_remove_download">Rimuovi download</string>
     <string name="offline_remove_title">Rimuovere il download?</string>

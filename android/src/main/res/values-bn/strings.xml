@@ -91,7 +91,7 @@
     <string name="grid_no_videos">কোনো ভিডিও নেই</string>
     <string name="grid_processing">প্রক্রিয়া করা হচ্ছে…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">No videos match \&quot;%1$s\&quot;</string>
+    <string name="grid_no_videos_match_search">No videos match \"%1$s\"</string>
     <string name="grid_no_videos_with_keyword">এই কীওয়ার্ড সহ কোনো ভিডিও নেই</string>
     <string name="grid_collection_empty">এই সংগ্রহটি খালি</string>
     <string name="grid_smart_collection_empty">এই স্মার্ট সংকলনের সাথে কোনো ভিডিও মেলে না</string>
@@ -138,7 +138,7 @@
     <string name="local_not_connected_hint">সংযুক্ত নয় — আপলোড করতে একটি ReelVault সার্ভারে সংযুক্ত হন</string>
     <string name="local_uploaded">আপলোড হয়েছে</string>
     <string name="local_video_access_denied">ভিডিও অ্যাক্সেস অস্বীকৃত</string>
-    <string name="local_permission_hint">Grant \&quot;Videos\&quot; permission in Settings → Apps → ReelVault → Permissions to browse local videos.</string>
+    <string name="local_permission_hint">Grant \"Videos\" permission in Settings → Apps → ReelVault → Permissions to browse local videos.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Uploaded %1$d video</item>
         <item quantity="other">Uploaded %1$d videos</item>
@@ -533,7 +533,7 @@
     <!-- ── Offline library ────────────────────────────────────────────── -->
     <string name="offline_title">ডাউনলোড হয়েছে</string>
     <string name="offline_empty_title">কোনো ডাউনলোড নেই</string>
-    <string name="offline_empty_desc">While connected to a server, choose &quot;Download for Offline&quot; on a video to watch it here without a connection.</string>
+    <string name="offline_empty_desc">While connected to a server, choose \"Download for Offline\" on a video to watch it here without a connection.</string>
     <string name="offline_section_title">অফলাইন</string>
     <string name="offline_available_offline">অফলাইনে উপলব্ধ</string>
     <string name="offline_downloading">ডাউনলোড হচ্ছে…</string>
@@ -543,7 +543,7 @@
     <string name="offline_quality_720p">720p (ছোট)</string>
     <string name="offline_remove_download">ডাউনলোড সরান</string>
     <string name="offline_remove_title">ডাউনলোড সরাবেন?</string>
-    <string name="offline_remove_body">&quot;%1$s&quot; will be deleted from this device.</string>
+    <string name="offline_remove_body">\"%1$s\" will be deleted from this device.</string>
     <string name="offline_remove_confirm">সরান</string>
     <string name="offline_file_missing">এই ডাউনলোডটি ডিভাইসে নেই।</string>
     <string name="offline_downloaded_quality">হিসেবে ডাউনলোড হয়েছে</string>

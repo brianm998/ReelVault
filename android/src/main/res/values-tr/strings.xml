@@ -90,7 +90,7 @@
     <string name="grid_no_videos">Video yok</string>
     <string name="grid_processing">İşleniyor…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">"%1$s" ile eşleşen video yok</string>
+    <string name="grid_no_videos_match_search">\"%1$s\" ile eşleşen video yok</string>
     <string name="grid_no_videos_with_keyword">Bu anahtar kelimeyle video yok</string>
     <string name="grid_collection_empty">Bu koleksiyon boş</string>
     <string name="grid_no_videos_in_library">Kütüphanede video yok</string>
@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">Bağlı değil — yüklemek için bir ReelVault sunucusuna bağlanın</string>
     <string name="local_uploaded">Yüklendi</string>
     <string name="local_video_access_denied">Video erişimi reddedildi</string>
-    <string name="local_permission_hint">Yerel videoları görüntülemek için Ayarlar → Uygulamalar → ReelVault → İzinler\'den "Videolar" iznini verin.</string>
+    <string name="local_permission_hint">Yerel videoları görüntülemek için Ayarlar → Uygulamalar → ReelVault → İzinler\'den \"Videolar\" iznini verin.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d video yüklendi</item>
         <item quantity="other">%1$d video yüklendi</item>
@@ -515,13 +515,13 @@
     <string name="offline_download_button">Çevrimdışı İndir</string>
     <string name="offline_downloaded_quality">İndirildi</string>
     <string name="offline_downloading">İndiriliyor…</string>
-    <string name="offline_empty_desc">Bir sunucuya bağlıyken, bağlantısız izlemek için bir videoda "Çevrimdışı İndir" seçeneğini belirleyin.</string>
+    <string name="offline_empty_desc">Bir sunucuya bağlıyken, bağlantısız izlemek için bir videoda \"Çevrimdışı İndir\" seçeneğini belirleyin.</string>
     <string name="offline_empty_title">İndirme Yok</string>
     <string name="offline_file_missing">Bu indirme cihazda bulunamıyor.</string>
     <string name="offline_quality_720p">720p (daha küçük)</string>
     <string name="offline_quality_original">Orijinal</string>
     <string name="offline_quality_title">İndirme kalitesi</string>
-    <string name="offline_remove_body">"%1$s" bu cihazdan silinecek.</string>
+    <string name="offline_remove_body">\"%1$s\" bu cihazdan silinecek.</string>
     <string name="offline_remove_confirm">Kaldır</string>
     <string name="offline_remove_download">İndirmeyi Kaldır</string>
     <string name="offline_remove_title">İndirme Kaldırılsın mı?</string>

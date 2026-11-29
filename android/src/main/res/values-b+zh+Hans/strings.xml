@@ -35,7 +35,7 @@
     <string name="conn_requires_pairing">需要配对</string>
     <string name="conn_enter_pairing_code">输入配对码</string>
     <string name="conn_pair_with">与 %1$s 配对</string>
-    <string name="conn_pairing_instructions">在运行 ReelVault 的电脑上，选择"文件 ▸ 配对新设备"以显示 6 位代码（无界面服务器也会在日志中打印）。在下方输入 — 只需操作一次。</string>
+    <string name="conn_pairing_instructions">在运行 ReelVault 的电脑上，选择\"文件 ▸ 配对新设备\"以显示 6 位代码（无界面服务器也会在日志中打印）。在下方输入 — 只需操作一次。</string>
     <string name="conn_pin_placeholder">000000</string>
     <string name="conn_pair_button">配对</string>
     <string name="conn_connect_manually">手动连接</string>
@@ -90,7 +90,7 @@
     <string name="grid_no_videos">无视频</string>
     <string name="grid_processing">处理中…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">没有视频匹配"%1$s"</string>
+    <string name="grid_no_videos_match_search">没有视频匹配\"%1$s\"</string>
     <string name="grid_no_videos_with_keyword">此关键词下没有视频</string>
     <string name="grid_collection_empty">此合集为空</string>
     <string name="grid_no_videos_in_library">资料库中没有视频</string>
@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">未连接 — 请连接到 ReelVault 服务器以上传</string>
     <string name="local_uploaded">已上传</string>
     <string name="local_video_access_denied">视频访问被拒绝</string>
-    <string name="local_permission_hint">请在"设置 → 应用 → ReelVault → 权限"中授予"视频"权限以浏览本地视频。</string>
+    <string name="local_permission_hint">请在\"设置 → 应用 → ReelVault → 权限\"中授予\"视频\"权限以浏览本地视频。</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">已上传 %1$d 个视频</item>
         <item quantity="other">已上传 %1$d 个视频</item>
@@ -517,13 +517,13 @@
     <string name="offline_download_button">下载以供离线使用</string>
     <string name="offline_downloaded_quality">下载质量</string>
     <string name="offline_downloading">正在下载…</string>
-    <string name="offline_empty_desc">连接到服务器后，在视频上选择"下载以供离线使用"，即可在无网络连接时在此处观看。</string>
+    <string name="offline_empty_desc">连接到服务器后，在视频上选择\"下载以供离线使用\"，即可在无网络连接时在此处观看。</string>
     <string name="offline_empty_title">暂无下载</string>
     <string name="offline_file_missing">该下载文件已从设备中丢失。</string>
     <string name="offline_quality_720p">720p（较小）</string>
     <string name="offline_quality_original">原始</string>
     <string name="offline_quality_title">下载质量</string>
-    <string name="offline_remove_body">"%1$s"将从此设备中删除。</string>
+    <string name="offline_remove_body">\"%1$s\"将从此设备中删除。</string>
     <string name="offline_remove_confirm">移除</string>
     <string name="offline_remove_download">移除下载</string>
     <string name="offline_remove_title">移除下载？</string>

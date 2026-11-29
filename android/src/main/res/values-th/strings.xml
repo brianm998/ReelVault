@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">ไม่ได้เชื่อมต่อ — เชื่อมต่อกับเซิร์ฟเวอร์ ReelVault เพื่ออัปโหลด</string>
     <string name="local_uploaded">อัปโหลดแล้ว</string>
     <string name="local_video_access_denied">ปฏิเสธการเข้าถึงวิดีโอ</string>
-    <string name="local_permission_hint">ให้สิทธิ์ "วิดีโอ" ในการตั้งค่า → แอป → ReelVault → สิทธิ์ เพื่อเรียกดูวิดีโอในเครื่อง</string>
+    <string name="local_permission_hint">ให้สิทธิ์ \"วิดีโอ\" ในการตั้งค่า → แอป → ReelVault → สิทธิ์ เพื่อเรียกดูวิดีโอในเครื่อง</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">อัปโหลด %1$d วิดีโอแล้ว</item>
         <item quantity="other">อัปโหลด %1$d วิดีโอแล้ว</item>

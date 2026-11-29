@@ -134,7 +134,7 @@
     <string name="local_not_connected_hint">Niet verbonden — maak verbinding met een ReelVault-server om te uploaden</string>
     <string name="local_uploaded">Geüpload</string>
     <string name="local_video_access_denied">Toegang tot video\'s geweigerd</string>
-    <string name="local_permission_hint">Verleen de machtiging "Video\'s" via Instellingen → Apps → ReelVault → Machtigingen om lokale video\'s te bekijken.</string>
+    <string name="local_permission_hint">Verleen de machtiging \"Video\'s\" via Instellingen → Apps → ReelVault → Machtigingen om lokale video\'s te bekijken.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d video geüpload</item>
         <item quantity="other">%1$d video\'s geüpload</item>
@@ -517,13 +517,13 @@
     <string name="offline_download_button">Downloaden voor offline gebruik</string>
     <string name="offline_downloaded_quality">Gedownload als</string>
     <string name="offline_downloading">Downloaden…</string>
-    <string name="offline_empty_desc">Kies "Downloaden voor offline gebruik" op een video terwijl u verbonden bent met een server, om deze hier te bekijken zonder verbinding.</string>
+    <string name="offline_empty_desc">Kies \"Downloaden voor offline gebruik\" op een video terwijl u verbonden bent met een server, om deze hier te bekijken zonder verbinding.</string>
     <string name="offline_empty_title">Geen downloads</string>
     <string name="offline_file_missing">Deze download ontbreekt op het apparaat.</string>
     <string name="offline_quality_720p">720p (kleiner)</string>
     <string name="offline_quality_original">Origineel</string>
     <string name="offline_quality_title">Downloadkwaliteit</string>
-    <string name="offline_remove_body">"%1$s" wordt van dit apparaat verwijderd.</string>
+    <string name="offline_remove_body">\"%1$s\" wordt van dit apparaat verwijderd.</string>
     <string name="offline_remove_confirm">Verwijderen</string>
     <string name="offline_remove_download">Download verwijderen</string>
     <string name="offline_remove_title">Download verwijderen?</string>
