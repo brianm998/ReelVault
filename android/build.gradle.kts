@@ -22,7 +22,7 @@ android {
     // :shared is a plain kotlin("jvm") module; lint's checkDependencies looks
     // for a lint jar from it and fails ("Could not find jar for project
     // :shared"). Lint only this module. The androidTest component is also
-    // disabled (see androidComponents below) for the same reason.
+    // disabled (see androidComponents above) for the same reason.
     lint {
         checkDependencies = false
     }
