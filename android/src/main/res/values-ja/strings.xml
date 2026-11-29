@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ReelVault</string>
-    <!-- app_name omitted — falls back to the English default -->
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <!-- "Back" — new -->
