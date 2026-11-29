@@ -91,7 +91,7 @@ async fn list_filters_by_tag_name_or_id() {
     for key in ["beach", tag.id.as_str()] {
         let mut r = list_req(10, 0, "name", true);
         r.filter_tags = vec![key.into()];
-        assert_eq!(names(&h, r).await, [vid.filename.clone()], "{key}");
+        assert_eq!(names(&h, r).await, std::slice::from_ref(&vid.filename), "{key}");
     }
 }
 

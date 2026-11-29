@@ -191,7 +191,7 @@ async fn search_engine_filename_notes_and_tags() {
     assert_eq!(SearchEngine::search(&h.db, "zzz", 10, 0, &[]).unwrap().0.len(), 0);
     let t = h.db.create_tag("trip", None).unwrap();
     h.db.tag_video(&a, &t).unwrap();
-    assert_eq!(SearchEngine::search(&h.db, ".mp4", 10, 0, &[t.clone()]).unwrap().0.len(), 1);
+    assert_eq!(SearchEngine::search(&h.db, ".mp4", 10, 0, std::slice::from_ref(&t)).unwrap().0.len(), 1);
 }
 
 #[tokio::test]
