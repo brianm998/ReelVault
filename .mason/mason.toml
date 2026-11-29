@@ -127,9 +127,11 @@ level = "t1"
 uses = { compile = 1 }
 
 # shared/ targets Java 17, kotlin-desktop/ Java 21. JAVA_HOME and ANDROID_HOME come from masond's
-# launchd environment (com.brianm998.mason.plist). This only compiles; unit tests are kotlin-test.
+# launchd environment (com.brianm998.mason.plist); .mason/scripts/gradle.sh falls back to the
+# standard SDK path when a runner node starts without ANDROID_HOME. This only compiles; unit
+# tests are kotlin-test.
 [suite.kotlin-build]
-command = "./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
+command = "bash .mason/scripts/gradle.sh :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
 parser = "regex"
 pass_regex = "^KOTLIN-BUILD-OK$"
 fail_regex = "FAILURE: Build failed|^e: "
@@ -139,7 +141,7 @@ uses = { compile = 1 }
 # JUnit 4 unit tests in shared/ (smart-collection JSON, metadata-filter encoding, client filter
 # match, sync tag rewrite). The task always re-runs so every test prints its PASSED line.
 [suite.kotlin-test]
-command = "./gradlew :shared:test :kotlin-desktop:test :android:testDebugUnitTest --no-daemon 2>&1"
+command = "bash .mason/scripts/gradle.sh :shared:test :kotlin-desktop:test :android:testDebugUnitTest --no-daemon 2>&1"
 parser = "regex"
 pass_regex = '^(.+) > (.+) PASSED$'
 fail_regex = '^(.+) > (.+) FAILED$|FAILURE: Build failed|^e: '
