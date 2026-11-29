@@ -129,7 +129,7 @@ mod tests {
         };
         let planner = Planner::new(db.clone(), "peer".into());
         let hits = db.lookup_by_content_hash(&["h1".to_string()]).unwrap();
-        let plan = planner.classify(&[row.clone()], &hits);
+        let plan = planner.classify(std::slice::from_ref(&row), &hits);
         assert_eq!(plan[0].action, SyncAction::AdoptLocal { local_video_id: id.clone() });
 
         // Without remote data the link must not advance.
@@ -192,7 +192,7 @@ mod tests {
         };
         let planner = Planner::new(db.clone(), "peer".into());
         let hits = db.lookup_by_content_hash(&["h1".to_string()]).unwrap();
-        let plan = planner.classify(&[row.clone()], &hits);
+        let plan = planner.classify(std::slice::from_ref(&row), &hits);
         // Data that cannot be applied (rating violates the column's CHECK).
         let bad = data(99);
         let exec = SyncExecutor::new(db.clone());
@@ -200,7 +200,7 @@ mod tests {
         {
             let link = db.find_sync_link_by_remote("peer", "remote1").unwrap().expect("link recorded first");
             assert_eq!((link.local_video_id.as_str(), link.remote_rev_at_sync), (id.as_str(), 0));
-            let again = planner.classify(&[row.clone()], &hits);
+            let again = planner.classify(std::slice::from_ref(&row), &hits);
             assert_eq!(
                 again[0].action,
                 SyncAction::SkipFileReconcileData { local_video_id: id.clone(), marks_changed: true }
