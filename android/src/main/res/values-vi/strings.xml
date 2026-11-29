@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name intentionally omitted — falls back to default -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Quay lại</string>
+    <string name="nav_history_back">Quay lại</string>
+    <string name="nav_history_forward">Tiến</string>
     <string name="common_cancel">Hủy</string>
     <string name="common_save">Lưu</string>
     <string name="common_done">Xong</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Tìm kiếm video…</string>
     <string name="grid_selected_count">Đã chọn %1$d</string>
     <string name="grid_clear_selection">Bỏ chọn tất cả</string>
+    <string name="grid_select_all">Chọn tất cả</string>
     <string name="grid_open_library_panel">Mở bảng thư viện</string>
     <string name="grid_search">Tìm kiếm</string>
     <string name="grid_sort">Sắp xếp</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Tất cả video</string>
     <string name="grid_locations">Vị trí</string>
     <string name="grid_keywords">Từ khóa</string>
+    <string name="grid_keyword_actions">Thao tác với từ khóa</string>
+    <string name="grid_delete_keyword">Xóa từ khóa</string>
+    <string name="grid_delete_keyword_title">Xóa từ khóa?</string>
+    <string name="grid_delete">Xóa</string>
     <string name="grid_collections">Bộ sưu tập</string>
     <string name="grid_no_videos">Không có video</string>
     <string name="grid_processing">Đang xử lý…</string>
@@ -93,9 +100,15 @@
     <string name="grid_clear_location_filter">Xóa bộ lọc vị trí</string>
     <string name="grid_star_count">%1$d sao</string>
     <plurals name="grid_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" sẽ bị gỡ khỏi %2$d video. Không thể hoàn tác thao tác này.</item>
+        <item quantity="other">\"%1$s\" sẽ bị gỡ khỏi %2$d video. Không thể hoàn tác thao tác này.</item>
+    </plurals>
     <plurals name="grid_location_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
 
@@ -106,6 +119,7 @@
     <string name="map_no_geotagged">Không có video gắn thẻ địa lý.\nCác video có siêu dữ liệu GPS sẽ xuất hiện tại đây trên bản đồ.</string>
     <string name="map_geotagged_count">%1$d có gắn thẻ địa lý</string>
     <plurals name="map_marker_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
 
@@ -122,9 +136,11 @@
     <string name="local_video_access_denied">Quyền truy cập video bị từ chối</string>
     <string name="local_permission_hint">Cấp quyền "Video" trong Cài đặt → Ứng dụng → ReelVault → Quyền để duyệt video cục bộ.</string>
     <plurals name="local_uploaded_count">
+        <item quantity="one">Đã tải lên %1$d video</item>
         <item quantity="other">Đã tải lên %1$d video</item>
     </plurals>
     <plurals name="local_selected_upload_hint">
+        <item quantity="one">Đã chọn %1$d video — nhấn ↑ để tải lên máy chủ</item>
         <item quantity="other">Đã chọn %1$d video — nhấn ↑ để tải lên máy chủ</item>
     </plurals>
 
@@ -167,6 +183,7 @@
     <string name="settings_uptime">Thời gian hoạt động</string>
     <string name="settings_loading">Đang tải…</string>
     <plurals name="settings_location_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
 
@@ -192,8 +209,18 @@
     <string name="detail_field_bitrate">Tốc độ bit</string>
     <string name="detail_field_frames">Số khung hình</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Video không gian</string>
+    <string name="detail_field_360">Video 360°</string>
+    <string name="detail_field_gps_track">Lộ trình GPS</string>
     <string name="detail_value_yes">Có</string>
     <string name="detail_field_color_space">Không gian màu</string>
+    <string name="detail_field_dynamic_range">Dải động</string>
+    <string name="detail_field_capture_rate">Tốc độ ghi hình</string>
+    <string name="detail_field_timecode">Mã thời gian</string>
+    <string name="detail_field_bit_depth">Độ sâu bit</string>
+    <string name="detail_field_audio_bit_depth">Độ sâu bit âm thanh</string>
+    <string name="detail_field_audio_language">Ngôn ngữ âm thanh</string>
+    <string name="detail_field_audio_tracks">Bản âm thanh</string>
     <string name="detail_field_resolution_status">Trạng thái độ phân giải</string>
     <string name="detail_value_full_resolution">Độ phân giải đầy đủ</string>
     <string name="detail_value_not_full_resolution">Không phải độ phân giải đầy đủ</string>
@@ -247,6 +274,7 @@
     <string name="detail_audio_channels_51">5.1 Surround</string>
     <string name="detail_audio_channels_71">7.1 Surround</string>
     <plurals name="detail_star_count">
+        <item quantity="one">%1$d sao</item>
         <item quantity="other">%1$d sao</item>
     </plurals>
 
@@ -297,12 +325,15 @@
     <string name="card_file_offline">Tệp ngoại tuyến</string>
     <string name="card_star">%1$d sao</string>
     <plurals name="card_keyword_count">
+        <item quantity="one">%1$d từ khóa</item>
         <item quantity="other">%1$d từ khóa</item>
     </plurals>
     <plurals name="card_proxy_count">
+        <item quantity="one">%1$d proxy khả dụng</item>
         <item quantity="other">%1$d proxy khả dụng</item>
     </plurals>
     <plurals name="card_stack_count">
+        <item quantity="one">Ngăn xếp %1$d</item>
         <item quantity="other">Ngăn xếp %1$d</item>
     </plurals>
 
@@ -356,6 +387,7 @@
     <string name="batch_share_preparing">Đang chuẩn bị %1$d video…</string>
     <string name="batch_share_title">Chia sẻ %1$d video</string>
     <plurals name="batch_organize_title">
+        <item quantity="one">Sắp xếp %1$d video</item>
         <item quantity="other">Sắp xếp %1$d video</item>
     </plurals>
 
@@ -401,6 +433,8 @@
     <!-- ── Errors (keyword / grid settings) ──────────────────────────────── -->
     <string name="err_apply_keyword">Không thể tạo/áp dụng từ khóa \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Áp dụng từ khóa thất bại: %1$s</string>
+    <string name="err_delete_keyword">Không thể xóa từ khóa</string>
+    <string name="err_delete_keyword_detail">Xóa từ khóa thất bại: %1$s</string>
     <string name="err_load_grid_settings">Không thể tải cấu hình thống kê thẻ: %1$s</string>
     <string name="err_save_grid_settings">Không thể lưu cấu hình thống kê thẻ: %1$s</string>
 
@@ -459,6 +493,25 @@
     <!-- ── Offline downloads ──────────────────────────────────────────────── -->
     <string name="offline_available_offline">Có sẵn ngoại tuyến</string>
     <string name="offline_browse_downloads">Duyệt bản tải xuống</string>
+    <string name="local_starting">Đang khởi động thư viện trên thiết bị…</string>
+    <string name="local_start_failed">Không thể khởi động thư viện trên thiết bị.</string>
+    <string name="local_permission_needed">ReelVault cần quyền truy cập video của bạn để tạo thư viện trên thiết bị.</string>
+    <string name="local_importing_banner">Đang nhập video cục bộ — hãy giữ ReelVault mở</string>
+    <string name="local_open_library">Mở thư viện trên thiết bị</string>
+    <string name="local_this_device">Trên thiết bị này</string>
+    <string name="grid_server_library">Máy chủ</string>
+    <string name="upload_action">Tải lên máy chủ</string>
+    <string name="upload_title">Tải lên %1$s</string>
+    <string name="upload_preparing">Đang chuẩn bị…</string>
+    <string name="upload_uploading">Đang tải lên…</string>
+    <string name="upload_done">Đã tải lên</string>
+    <string name="upload_failed">Thất bại</string>
+    <string name="upload_skipped">Đã bỏ qua %1$d (không phải tệp trên thiết bị)</string>
+    <string name="upload_close">Đóng</string>
+    <string name="offline_server_unreachable_title">Không thể kết nối máy chủ</string>
+    <string name="offline_server_unreachable_message">Không thể kết nối với máy chủ ReelVault nữa. Bạn có thể duyệt các video đã tải xuống khi ngoại tuyến.</string>
+    <string name="offline_go_offline">Chuyển sang ngoại tuyến</string>
+    <string name="offline_keep_waiting">Tiếp tục chờ</string>
     <string name="offline_download_button">Tải xuống để dùng ngoại tuyến</string>
     <string name="offline_downloaded_quality">Đã tải xuống dưới dạng</string>
     <string name="offline_downloading">Đang tải xuống…</string>
@@ -511,6 +564,7 @@
     <string name="stack_unstack">Tách ngăn xếp</string>
     <string name="stack_unstack_error">Tách ngăn xếp thất bại: %1$s</string>
     <plurals name="stack_combined_message">
+        <item quantity="one">Đã gộp thành ngăn xếp %1$d video</item>
         <item quantity="other">Đã gộp thành ngăn xếp %1$d video</item>
     </plurals>
 </resources>

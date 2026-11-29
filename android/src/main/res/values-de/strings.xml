@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name intentionally omitted — falls back to default (ReelVault) -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Zurück</string>
+    <string name="nav_history_back">Zurück</string>
+    <string name="nav_history_forward">Vorwärts</string>
     <string name="common_cancel">Abbrechen</string>
     <string name="common_save">Speichern</string>
     <string name="common_done">Fertig</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Videos suchen…</string>
     <string name="grid_selected_count">%1$d ausgewählt</string>
     <string name="grid_clear_selection">Auswahl aufheben</string>
+    <string name="grid_select_all">Alle auswählen</string>
     <string name="grid_open_library_panel">Bibliothekspanel öffnen</string>
     <string name="grid_search">Suchen</string>
     <string name="grid_sort">Sortieren</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Alle Videos</string>
     <string name="grid_locations">Orte</string>
     <string name="grid_keywords">Schlüsselwörter</string>
+    <string name="grid_keyword_actions">Schlüsselwortaktionen</string>
+    <string name="grid_delete_keyword">Schlüsselwort löschen</string>
+    <string name="grid_delete_keyword_title">Schlüsselwort löschen?</string>
+    <string name="grid_delete">Löschen</string>
     <string name="grid_collections">Sammlungen</string>
     <string name="grid_no_videos">Keine Videos</string>
     <string name="grid_processing">Wird verarbeitet…</string>
@@ -95,6 +102,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d Video</item>
         <item quantity="other">%1$d Videos</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">„%1$s“ wird von %2$d Video entfernt. Dies kann nicht rückgängig gemacht werden.</item>
+        <item quantity="other">„%1$s“ wird von %2$d Videos entfernt. Dies kann nicht rückgängig gemacht werden.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d Video</item>
@@ -198,8 +209,18 @@
     <string name="detail_field_bitrate">Bitrate</string>
     <string name="detail_field_frames">Frames</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Räumliches Video</string>
+    <string name="detail_field_360">360°-Video</string>
+    <string name="detail_field_gps_track">GPS-Track</string>
     <string name="detail_value_yes">Ja</string>
     <string name="detail_field_color_space">Farbraum</string>
+    <string name="detail_field_dynamic_range">Dynamikumfang</string>
+    <string name="detail_field_capture_rate">Aufnahmebildrate</string>
+    <string name="detail_field_timecode">Timecode</string>
+    <string name="detail_field_bit_depth">Bittiefe</string>
+    <string name="detail_field_audio_bit_depth">Audio-Bittiefe</string>
+    <string name="detail_field_audio_language">Audiosprache</string>
+    <string name="detail_field_audio_tracks">Audiospuren</string>
     <string name="detail_field_resolution_status">Auflösungsstatus</string>
     <string name="detail_value_full_resolution">Volle Auflösung</string>
     <string name="detail_value_not_full_resolution">Nicht volle Auflösung</string>
@@ -412,6 +433,8 @@
     <!-- ── Error messages ────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">Schlüsselwort \'%1$s\' konnte nicht erstellt/angewendet werden</string>
     <string name="err_apply_keyword_detail">Schlüsselwort anwenden fehlgeschlagen: %1$s</string>
+    <string name="err_delete_keyword">Schlüsselwort konnte nicht gelöscht werden</string>
+    <string name="err_delete_keyword_detail">Schlüsselwort löschen fehlgeschlagen: %1$s</string>
     <string name="err_load_grid_settings">Kartenstatistik-Konfiguration konnte nicht geladen werden: %1$s</string>
     <string name="err_save_grid_settings">Kartenstatistik-Konfiguration konnte nicht gespeichert werden: %1$s</string>
 
@@ -472,6 +495,25 @@
     <!-- ── Offline / downloads ───────────────────────────────────────────── -->
     <string name="offline_available_offline">Offline verfügbar</string>
     <string name="offline_browse_downloads">Downloads durchsuchen</string>
+    <string name="local_starting">Mediathek auf dem Gerät wird gestartet…</string>
+    <string name="local_start_failed">Die Mediathek auf dem Gerät konnte nicht gestartet werden.</string>
+    <string name="local_permission_needed">ReelVault benötigt Zugriff auf deine Videos, um eine Mediathek auf dem Gerät zu erstellen.</string>
+    <string name="local_importing_banner">Lokale Videos werden importiert — lass ReelVault geöffnet</string>
+    <string name="local_open_library">Mediathek auf dem Gerät öffnen</string>
+    <string name="local_this_device">Auf diesem Gerät</string>
+    <string name="grid_server_library">Server</string>
+    <string name="upload_action">Auf Server hochladen</string>
+    <string name="upload_title">Auf %1$s hochladen</string>
+    <string name="upload_preparing">Wird vorbereitet…</string>
+    <string name="upload_uploading">Wird hochgeladen…</string>
+    <string name="upload_done">Hochgeladen</string>
+    <string name="upload_failed">Fehlgeschlagen</string>
+    <string name="upload_skipped">%1$d übersprungen (keine Dateien auf dem Gerät)</string>
+    <string name="upload_close">Schließen</string>
+    <string name="offline_server_unreachable_title">Server nicht erreichbar</string>
+    <string name="offline_server_unreachable_message">Der ReelVault-Server ist nicht mehr erreichbar. Du kannst deine heruntergeladenen Videos offline durchsuchen.</string>
+    <string name="offline_go_offline">Offline gehen</string>
+    <string name="offline_keep_waiting">Weiter warten</string>
     <string name="offline_download_button">Für Offline herunterladen</string>
     <string name="offline_downloaded_quality">Heruntergeladen als</string>
     <string name="offline_downloading">Wird heruntergeladen…</string>

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name omitted — falls back to default (ReelVault) -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">返回</string>
+    <string name="nav_history_back">返回</string>
+    <string name="nav_history_forward">前进</string>
     <string name="common_cancel">取消</string>
     <string name="common_save">保存</string>
     <string name="common_done">完成</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">搜索视频…</string>
     <string name="grid_selected_count">已选 %1$d 项</string>
     <string name="grid_clear_selection">清除选择</string>
+    <string name="grid_select_all">全选</string>
     <string name="grid_open_library_panel">打开资料库面板</string>
     <string name="grid_search">搜索</string>
     <string name="grid_sort">排序</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">所有视频</string>
     <string name="grid_locations">位置</string>
     <string name="grid_keywords">关键词</string>
+    <string name="grid_keyword_actions">关键词操作</string>
+    <string name="grid_delete_keyword">删除关键词</string>
+    <string name="grid_delete_keyword_title">删除关键词？</string>
+    <string name="grid_delete">删除</string>
     <string name="grid_collections">合集</string>
     <string name="grid_no_videos">无视频</string>
     <string name="grid_processing">处理中…</string>
@@ -93,9 +100,15 @@
     <string name="grid_clear_location_filter">清除位置筛选</string>
     <string name="grid_star_count">%1$d 星</string>
     <plurals name="grid_video_count">
+        <item quantity="one">%1$d 个视频</item>
         <item quantity="other">%1$d 个视频</item>
     </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">将从 %2$d 个视频中移除\"%1$s\"。此操作无法撤销。</item>
+        <item quantity="other">将从 %2$d 个视频中移除\"%1$s\"。此操作无法撤销。</item>
+    </plurals>
     <plurals name="grid_location_video_count">
+        <item quantity="one">%1$d 个视频</item>
         <item quantity="other">%1$d 个视频</item>
     </plurals>
 
@@ -106,6 +119,7 @@
     <string name="map_no_geotagged">没有包含地理标签的视频。\n带有 GPS 元数据的视频将显示在此地图上。</string>
     <string name="map_geotagged_count">%1$d 个含地理标签</string>
     <plurals name="map_marker_video_count">
+        <item quantity="one">%1$d 个视频</item>
         <item quantity="other">%1$d 个视频</item>
     </plurals>
 
@@ -122,9 +136,11 @@
     <string name="local_video_access_denied">视频访问被拒绝</string>
     <string name="local_permission_hint">请在"设置 → 应用 → ReelVault → 权限"中授予"视频"权限以浏览本地视频。</string>
     <plurals name="local_uploaded_count">
+        <item quantity="one">已上传 %1$d 个视频</item>
         <item quantity="other">已上传 %1$d 个视频</item>
     </plurals>
     <plurals name="local_selected_upload_hint">
+        <item quantity="one">已选 %1$d 个视频 — 点击 ↑ 上传到服务器</item>
         <item quantity="other">已选 %1$d 个视频 — 点击 ↑ 上传到服务器</item>
     </plurals>
 
@@ -167,6 +183,7 @@
     <string name="settings_uptime">运行时长</string>
     <string name="settings_loading">加载中…</string>
     <plurals name="settings_location_video_count">
+        <item quantity="one">%1$d 个视频</item>
         <item quantity="other">%1$d 个视频</item>
     </plurals>
 
@@ -192,8 +209,18 @@
     <string name="detail_field_bitrate">比特率</string>
     <string name="detail_field_frames">帧数</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">空间视频</string>
+    <string name="detail_field_360">360° 视频</string>
+    <string name="detail_field_gps_track">GPS 轨迹</string>
     <string name="detail_value_yes">是</string>
     <string name="detail_field_color_space">色彩空间</string>
+    <string name="detail_field_dynamic_range">动态范围</string>
+    <string name="detail_field_capture_rate">拍摄帧率</string>
+    <string name="detail_field_timecode">时间码</string>
+    <string name="detail_field_bit_depth">位深度</string>
+    <string name="detail_field_audio_bit_depth">音频位深度</string>
+    <string name="detail_field_audio_language">音频语言</string>
+    <string name="detail_field_audio_tracks">音轨</string>
     <string name="detail_field_resolution_status">分辨率状态</string>
     <string name="detail_value_full_resolution">全分辨率</string>
     <string name="detail_value_not_full_resolution">非全分辨率</string>
@@ -247,6 +274,7 @@
     <string name="detail_audio_channels_51">5.1 环绕声</string>
     <string name="detail_audio_channels_71">7.1 环绕声</string>
     <plurals name="detail_star_count">
+        <item quantity="one">%1$d 星</item>
         <item quantity="other">%1$d 星</item>
     </plurals>
 
@@ -297,12 +325,15 @@
     <string name="card_file_offline">文件离线</string>
     <string name="card_star">%1$d 星</string>
     <plurals name="card_keyword_count">
+        <item quantity="one">%1$d 个关键词</item>
         <item quantity="other">%1$d 个关键词</item>
     </plurals>
     <plurals name="card_proxy_count">
+        <item quantity="one">%1$d 个代理可用</item>
         <item quantity="other">%1$d 个代理可用</item>
     </plurals>
     <plurals name="card_stack_count">
+        <item quantity="one">%1$d 项堆叠</item>
         <item quantity="other">%1$d 项堆叠</item>
     </plurals>
 
@@ -356,6 +387,7 @@
     <string name="batch_share_preparing">正在准备 %1$d 个视频…</string>
     <string name="batch_share_title">分享 %1$d 个视频</string>
     <plurals name="batch_organize_title">
+        <item quantity="one">整理 %1$d 个视频</item>
         <item quantity="other">整理 %1$d 个视频</item>
     </plurals>
 
@@ -401,6 +433,8 @@
     <!-- ── Error messages ─────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">创建/应用关键词\'%1$s\'失败</string>
     <string name="err_apply_keyword_detail">应用关键词失败：%1$s</string>
+    <string name="err_delete_keyword">删除关键词失败</string>
+    <string name="err_delete_keyword_detail">删除关键词失败：%1$s</string>
     <string name="err_load_grid_settings">加载卡片统计配置失败：%1$s</string>
     <string name="err_save_grid_settings">保存卡片统计配置失败：%1$s</string>
 
@@ -461,6 +495,25 @@
     <!-- ── Offline / downloads ────────────────────────────────────────────── -->
     <string name="offline_available_offline">离线可用</string>
     <string name="offline_browse_downloads">浏览下载内容</string>
+    <string name="local_starting">正在启动设备端资料库…</string>
+    <string name="local_start_failed">无法启动设备端资料库。</string>
+    <string name="local_permission_needed">ReelVault 需要访问你的视频才能创建设备端资料库。</string>
+    <string name="local_importing_banner">正在导入本地视频 — 请保持 ReelVault 打开</string>
+    <string name="local_open_library">打开设备端资料库</string>
+    <string name="local_this_device">在此设备上</string>
+    <string name="grid_server_library">服务器</string>
+    <string name="upload_action">上传到服务器</string>
+    <string name="upload_title">上传到 %1$s</string>
+    <string name="upload_preparing">正在准备…</string>
+    <string name="upload_uploading">正在上传…</string>
+    <string name="upload_done">已上传</string>
+    <string name="upload_failed">失败</string>
+    <string name="upload_skipped">已跳过 %1$d 项（非设备上的文件）</string>
+    <string name="upload_close">关闭</string>
+    <string name="offline_server_unreachable_title">无法连接服务器</string>
+    <string name="offline_server_unreachable_message">无法再连接到 ReelVault 服务器。你可以离线浏览已下载的视频。</string>
+    <string name="offline_go_offline">转为离线</string>
+    <string name="offline_keep_waiting">继续等待</string>
     <string name="offline_download_button">下载以供离线使用</string>
     <string name="offline_downloaded_quality">下载质量</string>
     <string name="offline_downloading">正在下载…</string>
@@ -513,6 +566,7 @@
     <string name="stack_unstack">取消堆叠</string>
     <string name="stack_unstack_error">取消堆叠失败：%1$s</string>
     <plurals name="stack_combined_message">
+        <item quantity="one">已合并为包含 %1$d 个视频的堆叠</item>
         <item quantity="other">已合并为包含 %1$d 个视频的堆叠</item>
     </plurals>
 </resources>

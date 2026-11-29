@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">뒤로</string>
+    <string name="nav_history_back">뒤로</string>
+    <string name="nav_history_forward">앞으로</string>
     <string name="common_cancel">취소</string>
     <string name="common_save">저장</string>
     <string name="common_done">완료</string>
@@ -57,6 +60,7 @@
     <string name="grid_search_videos_hint">동영상 검색…</string>
     <string name="grid_selected_count">%1$d개 선택됨</string>
     <string name="grid_clear_selection">선택 해제</string>
+    <string name="grid_select_all">모두 선택</string>
     <string name="grid_open_library_panel">라이브러리 패널 열기</string>
     <string name="grid_search">검색</string>
     <string name="grid_sort">정렬</string>
@@ -78,6 +82,10 @@
     <string name="grid_all_videos">모든 동영상</string>
     <string name="grid_locations">위치</string>
     <string name="grid_keywords">키워드</string>
+    <string name="grid_keyword_actions">키워드 작업</string>
+    <string name="grid_delete_keyword">키워드 삭제</string>
+    <string name="grid_delete_keyword_title">키워드를 삭제하시겠습니까?</string>
+    <string name="grid_delete">삭제</string>
     <string name="grid_collections">컬렉션</string>
     <string name="grid_no_videos">동영상 없음</string>
     <string name="grid_processing">처리 중…</string>
@@ -92,9 +100,15 @@
     <string name="grid_clear_location_filter">위치 필터 지우기</string>
     <string name="grid_star_count">%1$d점</string>
     <plurals name="grid_video_count">
+        <item quantity="one">동영상 %1$d개</item>
         <item quantity="other">동영상 %1$d개</item>
     </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">동영상 %2$d개에서 \"%1$s\"이(가) 제거됩니다. 이 작업은 취소할 수 없습니다.</item>
+        <item quantity="other">동영상 %2$d개에서 \"%1$s\"이(가) 제거됩니다. 이 작업은 취소할 수 없습니다.</item>
+    </plurals>
     <plurals name="grid_location_video_count">
+        <item quantity="one">동영상 %1$d개</item>
         <item quantity="other">동영상 %1$d개</item>
     </plurals>
 
@@ -105,6 +119,7 @@
     <string name="map_no_geotagged">지오태그된 동영상이 없습니다.\nGPS 메타데이터가 있는 동영상이 지도에 표시됩니다.</string>
     <string name="map_geotagged_count">%1$d개 지오태그됨</string>
     <plurals name="map_marker_video_count">
+        <item quantity="one">동영상 %1$d개</item>
         <item quantity="other">동영상 %1$d개</item>
     </plurals>
 
@@ -121,9 +136,11 @@
     <string name="local_video_access_denied">동영상 접근 거부됨</string>
     <string name="local_permission_hint">로컬 동영상을 탐색하려면 설정 → 앱 → ReelVault → 권한에서 \"동영상\" 권한을 허용하세요.</string>
     <plurals name="local_uploaded_count">
+        <item quantity="one">동영상 %1$d개 업로드됨</item>
         <item quantity="other">동영상 %1$d개 업로드됨</item>
     </plurals>
     <plurals name="local_selected_upload_hint">
+        <item quantity="one">동영상 %1$d개 선택됨 — ↑을 탭하여 서버에 업로드</item>
         <item quantity="other">동영상 %1$d개 선택됨 — ↑을 탭하여 서버에 업로드</item>
     </plurals>
 
@@ -166,6 +183,7 @@
     <string name="settings_uptime">실행 시간</string>
     <string name="settings_loading">불러오는 중…</string>
     <plurals name="settings_location_video_count">
+        <item quantity="one">동영상 %1$d개</item>
         <item quantity="other">동영상 %1$d개</item>
     </plurals>
 
@@ -191,8 +209,18 @@
     <string name="detail_field_bitrate">비트레이트</string>
     <string name="detail_field_frames">프레임</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">공간 동영상</string>
+    <string name="detail_field_360">360° 동영상</string>
+    <string name="detail_field_gps_track">GPS 트랙</string>
     <string name="detail_value_yes">예</string>
     <string name="detail_field_color_space">색 공간</string>
+    <string name="detail_field_dynamic_range">다이내믹 레인지</string>
+    <string name="detail_field_capture_rate">촬영 프레임 레이트</string>
+    <string name="detail_field_timecode">타임코드</string>
+    <string name="detail_field_bit_depth">비트 심도</string>
+    <string name="detail_field_audio_bit_depth">오디오 비트 심도</string>
+    <string name="detail_field_audio_language">오디오 언어</string>
+    <string name="detail_field_audio_tracks">오디오 트랙</string>
     <string name="detail_field_resolution_status">해상도 상태</string>
     <string name="detail_value_full_resolution">전체 해상도</string>
     <string name="detail_value_not_full_resolution">전체 해상도 아님</string>
@@ -246,6 +274,7 @@
     <string name="detail_audio_channels_51">5.1 서라운드</string>
     <string name="detail_audio_channels_71">7.1 서라운드</string>
     <plurals name="detail_star_count">
+        <item quantity="one">%1$d점</item>
         <item quantity="other">%1$d점</item>
     </plurals>
 
@@ -296,12 +325,15 @@
     <string name="card_file_offline">파일 오프라인</string>
     <string name="card_star">%1$d점</string>
     <plurals name="card_keyword_count">
+        <item quantity="one">키워드 %1$d개</item>
         <item quantity="other">키워드 %1$d개</item>
     </plurals>
     <plurals name="card_proxy_count">
+        <item quantity="one">프록시 %1$d개 사용 가능</item>
         <item quantity="other">프록시 %1$d개 사용 가능</item>
     </plurals>
     <plurals name="card_stack_count">
+        <item quantity="one">%1$d개 묶음</item>
         <item quantity="other">%1$d개 묶음</item>
     </plurals>
 
@@ -355,6 +387,7 @@
     <string name="batch_share_preparing">동영상 %1$d개 준비 중…</string>
     <string name="batch_share_title">동영상 %1$d개 공유</string>
     <plurals name="batch_organize_title">
+        <item quantity="one">동영상 %1$d개 정리</item>
         <item quantity="other">동영상 %1$d개 정리</item>
     </plurals>
 
@@ -400,6 +433,8 @@
     <!-- ── Errors ─────────────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">키워드 \'%1$s\' 생성/적용 실패</string>
     <string name="err_apply_keyword_detail">키워드 적용 실패: %1$s</string>
+    <string name="err_delete_keyword">키워드 삭제 실패</string>
+    <string name="err_delete_keyword_detail">키워드 삭제 실패: %1$s</string>
     <string name="err_load_grid_settings">카드 정보 설정을 불러오지 못했습니다: %1$s</string>
     <string name="err_save_grid_settings">카드 정보 설정을 저장하지 못했습니다: %1$s</string>
 
@@ -458,6 +493,25 @@
     <!-- ── Offline / Downloads ────────────────────────────────────────────── -->
     <string name="offline_available_offline">오프라인에서 사용 가능</string>
     <string name="offline_browse_downloads">다운로드 탐색</string>
+    <string name="local_starting">기기 내 라이브러리 시작 중…</string>
+    <string name="local_start_failed">기기 내 라이브러리를 시작할 수 없습니다.</string>
+    <string name="local_permission_needed">기기 내 라이브러리를 만들려면 ReelVault에 동영상 액세스 권한이 필요합니다.</string>
+    <string name="local_importing_banner">로컬 동영상 가져오는 중 — ReelVault를 열어 두세요</string>
+    <string name="local_open_library">기기 내 라이브러리 열기</string>
+    <string name="local_this_device">이 기기</string>
+    <string name="grid_server_library">서버</string>
+    <string name="upload_action">서버에 업로드</string>
+    <string name="upload_title">%1$s에 업로드</string>
+    <string name="upload_preparing">준비 중…</string>
+    <string name="upload_uploading">업로드 중…</string>
+    <string name="upload_done">업로드됨</string>
+    <string name="upload_failed">실패</string>
+    <string name="upload_skipped">%1$d개 건너뜀 (기기에 있는 파일이 아님)</string>
+    <string name="upload_close">닫기</string>
+    <string name="offline_server_unreachable_title">서버에 연결할 수 없음</string>
+    <string name="offline_server_unreachable_message">ReelVault 서버에 더 이상 연결할 수 없습니다. 다운로드한 동영상은 오프라인에서 탐색할 수 있습니다.</string>
+    <string name="offline_go_offline">오프라인으로 전환</string>
+    <string name="offline_keep_waiting">계속 기다리기</string>
     <string name="offline_download_button">오프라인용 다운로드</string>
     <string name="offline_downloaded_quality">다운로드 품질</string>
     <string name="offline_downloading">다운로드 중…</string>
@@ -510,6 +564,7 @@
     <string name="stack_unstack">스택 해제</string>
     <string name="stack_unstack_error">스택 해제 실패: %1$s</string>
     <plurals name="stack_combined_message">
+        <item quantity="one">동영상 %1$d개로 묶음 생성됨</item>
         <item quantity="other">동영상 %1$d개로 묶음 생성됨</item>
     </plurals>
 
