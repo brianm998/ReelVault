@@ -5959,9 +5959,17 @@ mod tests {
         let (_, t) = db.list_videos_grouped(3, 3, "name", true, &spec).unwrap();
         assert_eq!(t, 8);
 
-        // With the catalog unstat-able (file unlinked under an open
-        // connection) nothing is cached: every call recounts.
-        std::fs::remove_file(tmp.path().join("catalog.db")).unwrap();
+        // With the catalog unstat-able nothing is cached: every call
+        // recounts. Windows can't unlink an open file, so instead move the
+        // open connections to a pool whose path doesn't exist.
+        {
+            let mut pool = db.pool.write().unwrap();
+            let idle = std::mem::take(&mut *pool.as_ref().unwrap().idle.lock().unwrap());
+            *pool = Some(Arc::new(ConnPool {
+                path: tmp.path().join("missing/catalog.db"),
+                idle: Mutex::new(idle),
+            }));
+        }
         let base = db.count_queries_run();
         db.list_videos_grouped(3, 0, "name", true, &spec).unwrap();
         db.list_videos_grouped(3, 3, "name", true, &spec).unwrap();

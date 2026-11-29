@@ -50,6 +50,23 @@ jobs:
         run: cargo clippy --locked --all-targets -- -D warnings
         working-directory: core
 
+      # Some core tests (make_clip in indexing.rs) need ffmpeg on PATH.
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ffmpeg
+
+      - name: Install ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install ffmpeg (Windows)
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y
+
+      - name: Verify ffmpeg
+        shell: bash
+        run: ffmpeg -version && ffprobe -version
+
       - name: Test
         run: cargo test --locked
         working-directory: core
