@@ -73,6 +73,11 @@ count = 3
 [resource.test-suite]
 count = 2
 
+# One Gradle suite at a time: kotlin-build and kotlin-test run in the same task worktree and both
+# write shared/build, so overlapping runs fail with "Unable to delete directory" (task 1452).
+[resource.gradle]
+count = 1
+
 # ---------------------------------------------------------------------------------------------
 # Suites
 # ---------------------------------------------------------------------------------------------
@@ -137,7 +142,7 @@ parser = "regex"
 pass_regex = "^KOTLIN-BUILD-OK$"
 fail_regex = "^ANDROID-SDK-MISSING|FAILURE: Build failed|^e: "
 level = "t1"
-uses = { compile = 1 }
+uses = { compile = 1, gradle = 1 }
 
 # JUnit 4 unit tests in shared/ (smart-collection JSON, metadata-filter encoding, client filter
 # match, sync tag rewrite). The task always re-runs so every test prints its PASSED line.
@@ -148,7 +153,7 @@ pass_regex = '^(.+) > (.+) PASSED$'
 fail_regex = '^(.+) > (.+) FAILED$|FAILURE: Build failed|^e: '
 min_tests = 94 # shared 54 + kotlin-desktop 32 + android 8 (hand-counted 2026-11-22; shared alone measured 54 on 2026-11-14)
 level = "t1"
-uses = { compile = 1 }
+uses = { compile = 1, gradle = 1 }
 
 # ---------------------------------------------------------------------------------------------
 # Impact map. Entries are unioned; an unmapped path selects every suite. diff-check runs always.
