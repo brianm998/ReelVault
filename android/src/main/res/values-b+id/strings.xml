@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Kembali</string>
+    <string name="nav_history_back">Kembali</string>
+    <string name="nav_history_forward">Maju</string>
     <string name="common_cancel">Batalkan</string>
     <string name="common_save">Simpan</string>
     <string name="common_done">Selesai</string>
@@ -57,6 +60,7 @@
     <string name="grid_search_videos_hint">Cari video…</string>
     <string name="grid_selected_count">%1$d dipilih</string>
     <string name="grid_clear_selection">Batalkan pilihan</string>
+    <string name="grid_select_all">Pilih semua</string>
     <string name="grid_open_library_panel">Buka panel perpustakaan</string>
     <string name="grid_search">Cari</string>
     <string name="grid_sort">Urutkan</string>
@@ -78,6 +82,10 @@
     <string name="grid_all_videos">Semua Video</string>
     <string name="grid_locations">Lokasi</string>
     <string name="grid_keywords">Kata Kunci</string>
+    <string name="grid_keyword_actions">Tindakan kata kunci</string>
+    <string name="grid_delete_keyword">Hapus Kata Kunci</string>
+    <string name="grid_delete_keyword_title">Hapus Kata Kunci?</string>
+    <string name="grid_delete">Hapus</string>
     <string name="grid_collections">Koleksi</string>
     <string name="grid_no_videos">Tidak ada video</string>
     <string name="grid_processing">Memproses…</string>
@@ -92,9 +100,15 @@
     <string name="grid_clear_location_filter">Hapus filter lokasi</string>
     <string name="grid_star_count">%1$d bintang</string>
     <plurals name="grid_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" akan dihapus dari %2$d video. Tindakan ini tidak dapat diurungkan.</item>
+        <item quantity="other">\"%1$s\" akan dihapus dari %2$d video. Tindakan ini tidak dapat diurungkan.</item>
+    </plurals>
     <plurals name="grid_location_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
 
@@ -105,6 +119,7 @@
     <string name="map_no_geotagged">Tidak ada video bertanda lokasi.\nVideo dengan metadata GPS akan muncul di sini pada peta.</string>
     <string name="map_geotagged_count">%1$d bertanda lokasi</string>
     <plurals name="map_marker_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
 
@@ -121,9 +136,11 @@
     <string name="local_video_access_denied">Akses video ditolak</string>
     <string name="local_permission_hint">Berikan izin \"Video\" di Pengaturan → Aplikasi → ReelVault → Izin untuk menjelajahi video lokal.</string>
     <plurals name="local_uploaded_count">
+        <item quantity="one">%1$d video diunggah</item>
         <item quantity="other">%1$d video diunggah</item>
     </plurals>
     <plurals name="local_selected_upload_hint">
+        <item quantity="one">%1$d video dipilih — ketuk ↑ untuk mengunggah ke server</item>
         <item quantity="other">%1$d video dipilih — ketuk ↑ untuk mengunggah ke server</item>
     </plurals>
 
@@ -166,6 +183,7 @@
     <string name="settings_uptime">Waktu Aktif</string>
     <string name="settings_loading">Memuat…</string>
     <plurals name="settings_location_video_count">
+        <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
     </plurals>
 
@@ -191,8 +209,18 @@
     <string name="detail_field_bitrate">Bitrate</string>
     <string name="detail_field_frames">Frame</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Video Spasial</string>
+    <string name="detail_field_360">Video 360°</string>
+    <string name="detail_field_gps_track">Trek GPS</string>
     <string name="detail_value_yes">Ya</string>
     <string name="detail_field_color_space">Ruang warna</string>
+    <string name="detail_field_dynamic_range">Rentang Dinamis</string>
+    <string name="detail_field_capture_rate">Laju Perekaman</string>
+    <string name="detail_field_timecode">Kode Waktu</string>
+    <string name="detail_field_bit_depth">Kedalaman Bit</string>
+    <string name="detail_field_audio_bit_depth">Kedalaman Bit Audio</string>
+    <string name="detail_field_audio_language">Bahasa Audio</string>
+    <string name="detail_field_audio_tracks">Trek Audio</string>
     <string name="detail_field_resolution_status">Status resolusi</string>
     <string name="detail_value_full_resolution">Resolusi penuh</string>
     <string name="detail_value_not_full_resolution">Bukan resolusi penuh</string>
@@ -246,6 +274,7 @@
     <string name="detail_audio_channels_51">5.1 Surround</string>
     <string name="detail_audio_channels_71">7.1 Surround</string>
     <plurals name="detail_star_count">
+        <item quantity="one">%1$d bintang</item>
         <item quantity="other">%1$d bintang</item>
     </plurals>
 
@@ -296,12 +325,15 @@
     <string name="card_file_offline">File offline</string>
     <string name="card_star">%1$d bintang</string>
     <plurals name="card_keyword_count">
+        <item quantity="one">%1$d kata kunci</item>
         <item quantity="other">%1$d kata kunci</item>
     </plurals>
     <plurals name="card_proxy_count">
+        <item quantity="one">%1$d proxy tersedia</item>
         <item quantity="other">%1$d proxy tersedia</item>
     </plurals>
     <plurals name="card_stack_count">
+        <item quantity="one">Tumpukan berisi %1$d</item>
         <item quantity="other">Tumpukan berisi %1$d</item>
     </plurals>
 
@@ -355,6 +387,7 @@
     <string name="batch_share_preparing">Menyiapkan %1$d video…</string>
     <string name="batch_share_title">Bagikan %1$d video</string>
     <plurals name="batch_organize_title">
+        <item quantity="one">Atur %1$d video</item>
         <item quantity="other">Atur %1$d video</item>
     </plurals>
 
@@ -400,6 +433,8 @@
     <!-- ── Error messages (new) ───────────────────────────────────────────── -->
     <string name="err_apply_keyword">Gagal membuat/menerapkan kata kunci \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Penerapan kata kunci gagal: %1$s</string>
+    <string name="err_delete_keyword">Gagal menghapus kata kunci</string>
+    <string name="err_delete_keyword_detail">Penghapusan kata kunci gagal: %1$s</string>
     <string name="err_load_grid_settings">Gagal memuat konfigurasi statistik kartu: %1$s</string>
     <string name="err_save_grid_settings">Gagal menyimpan konfigurasi statistik kartu: %1$s</string>
 
@@ -458,6 +493,25 @@
     <!-- ── Offline / downloads ────────────────────────────────────────────── -->
     <string name="offline_available_offline">Tersedia offline</string>
     <string name="offline_browse_downloads">Jelajahi Unduhan</string>
+    <string name="local_starting">Memulai perpustakaan di perangkat…</string>
+    <string name="local_start_failed">Tidak dapat memulai perpustakaan di perangkat.</string>
+    <string name="local_permission_needed">ReelVault memerlukan akses ke video Anda untuk membuat perpustakaan di perangkat.</string>
+    <string name="local_importing_banner">Mengimpor video lokal — biarkan ReelVault tetap terbuka</string>
+    <string name="local_open_library">Buka Perpustakaan di Perangkat</string>
+    <string name="local_this_device">Di Perangkat Ini</string>
+    <string name="grid_server_library">Server</string>
+    <string name="upload_action">Unggah ke Server</string>
+    <string name="upload_title">Unggah ke %1$s</string>
+    <string name="upload_preparing">Menyiapkan…</string>
+    <string name="upload_uploading">Mengunggah…</string>
+    <string name="upload_done">Diunggah</string>
+    <string name="upload_failed">Gagal</string>
+    <string name="upload_skipped">%1$d dilewati (bukan file di perangkat)</string>
+    <string name="upload_close">Tutup</string>
+    <string name="offline_server_unreachable_title">Server Tidak Dapat Dijangkau</string>
+    <string name="offline_server_unreachable_message">Server ReelVault tidak dapat dijangkau lagi. Anda dapat menjelajahi video yang telah diunduh secara offline.</string>
+    <string name="offline_go_offline">Beralih ke Offline</string>
+    <string name="offline_keep_waiting">Terus Menunggu</string>
     <string name="offline_download_button">Unduh untuk Offline</string>
     <string name="offline_downloaded_quality">Diunduh sebagai</string>
     <string name="offline_downloading">Mengunduh…</string>
@@ -510,6 +564,7 @@
     <string name="stack_unstack">Pisahkan tumpukan</string>
     <string name="stack_unstack_error">Pemisahan tumpukan gagal: %1$s</string>
     <plurals name="stack_combined_message">
+        <item quantity="one">Digabungkan ke tumpukan berisi %1$d video</item>
         <item quantity="other">Digabungkan ke tumpukan berisi %1$d video</item>
     </plurals>
 

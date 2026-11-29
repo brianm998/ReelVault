@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name intentionally omitted — falls back to the default "ReelVault" -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Назад</string>
+    <string name="nav_history_back">Назад</string>
+    <string name="nav_history_forward">Уперед</string>
     <string name="common_cancel">Скасувати</string>
     <string name="common_save">Зберегти</string>
     <string name="common_done">Готово</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Пошук відео…</string>
     <string name="grid_selected_count">%1$d вибрано</string>
     <string name="grid_clear_selection">Зняти виділення</string>
+    <string name="grid_select_all">Вибрати все</string>
     <string name="grid_open_library_panel">Відкрити панель бібліотеки</string>
     <string name="grid_search">Пошук</string>
     <string name="grid_sort">Сортування</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Всі відео</string>
     <string name="grid_locations">Розташування</string>
     <string name="grid_keywords">Ключові слова</string>
+    <string name="grid_keyword_actions">Дії з ключовим словом</string>
+    <string name="grid_delete_keyword">Видалити ключове слово</string>
+    <string name="grid_delete_keyword_title">Видалити ключове слово?</string>
+    <string name="grid_delete">Видалити</string>
     <string name="grid_collections">Колекції</string>
     <string name="grid_no_videos">Немає відео</string>
     <string name="grid_processing">Обробка…</string>
@@ -97,6 +104,12 @@
         <item quantity="few">%1$d відео</item>
         <item quantity="many">%1$d відео</item>
         <item quantity="other">%1$d відео</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">«%1$s» буде вилучено з %2$d відео. Цю дію не можна скасувати.</item>
+        <item quantity="few">«%1$s» буде вилучено з %2$d відео. Цю дію не можна скасувати.</item>
+        <item quantity="many">«%1$s» буде вилучено з %2$d відео. Цю дію не можна скасувати.</item>
+        <item quantity="other">«%1$s» буде вилучено з %2$d відео. Цю дію не можна скасувати.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d відео</item>
@@ -210,8 +223,18 @@
     <string name="detail_field_bitrate">Бітрейт</string>
     <string name="detail_field_frames">Кадри</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Просторове відео</string>
+    <string name="detail_field_360">Відео 360°</string>
+    <string name="detail_field_gps_track">GPS-трек</string>
     <string name="detail_value_yes">Так</string>
     <string name="detail_field_color_space">Кольоровий простір</string>
+    <string name="detail_field_dynamic_range">Динамічний діапазон</string>
+    <string name="detail_field_capture_rate">Частота знімання</string>
+    <string name="detail_field_timecode">Тайм-код</string>
+    <string name="detail_field_bit_depth">Бітова глибина</string>
+    <string name="detail_field_audio_bit_depth">Бітова глибина звуку</string>
+    <string name="detail_field_audio_language">Мова звуку</string>
+    <string name="detail_field_audio_tracks">Звукові доріжки</string>
     <string name="detail_field_resolution_status">Статус роздільної здатності</string>
     <string name="detail_value_full_resolution">Повна роздільна здатність</string>
     <string name="detail_value_not_full_resolution">Не повна роздільна здатність</string>
@@ -434,6 +457,8 @@
     <!-- ── Errors ──────────────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">Не вдалося створити/застосувати ключове слово \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Не вдалося застосувати ключове слово: %1$s</string>
+    <string name="err_delete_keyword">Не вдалося видалити ключове слово</string>
+    <string name="err_delete_keyword_detail">Помилка видалення ключового слова: %1$s</string>
     <string name="err_load_grid_settings">Не вдалося завантажити конфігурацію статистики карти: %1$s</string>
     <string name="err_save_grid_settings">Не вдалося зберегти конфігурацію статистики карти: %1$s</string>
 
@@ -492,6 +517,25 @@
     <!-- ── Offline ─────────────────────────────────────────────────────────── -->
     <string name="offline_available_offline">Доступно офлайн</string>
     <string name="offline_browse_downloads">Переглянути завантаження</string>
+    <string name="local_starting">Запуск бібліотеки на пристрої…</string>
+    <string name="local_start_failed">Не вдалося запустити бібліотеку на пристрої.</string>
+    <string name="local_permission_needed">ReelVault потрібен доступ до ваших відео, щоб створити бібліотеку на пристрої.</string>
+    <string name="local_importing_banner">Імпорт локальних відео — не закривайте ReelVault</string>
+    <string name="local_open_library">Відкрити бібліотеку на пристрої</string>
+    <string name="local_this_device">На цьому пристрої</string>
+    <string name="grid_server_library">Сервер</string>
+    <string name="upload_action">Завантажити на сервер</string>
+    <string name="upload_title">Завантажити на %1$s</string>
+    <string name="upload_preparing">Підготовка…</string>
+    <string name="upload_uploading">Завантаження…</string>
+    <string name="upload_done">Завантажено</string>
+    <string name="upload_failed">Помилка</string>
+    <string name="upload_skipped">Пропущено: %1$d (це не файли на пристрої)</string>
+    <string name="upload_close">Закрити</string>
+    <string name="offline_server_unreachable_title">Сервер недоступний</string>
+    <string name="offline_server_unreachable_message">Сервер ReelVault більше недоступний. Ви можете переглядати завантажені відео офлайн.</string>
+    <string name="offline_go_offline">Перейти в офлайн</string>
+    <string name="offline_keep_waiting">Чекати далі</string>
     <string name="offline_download_button">Завантажити для офлайн-перегляду</string>
     <string name="offline_downloaded_quality">Завантажено у форматі</string>
     <string name="offline_downloading">Завантаження…</string>

@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ReelVault localised strings — pt-BR
      Corpus sources: kit/Localizable.xcstrings, ios/Localizable.xcstrings,
-                     macos/Localizable.xcstrings, desktop/strings_pt_BR.properties
-     app_name intentionally omitted (falls back to English "ReelVault"). -->
+                     macos/Localizable.xcstrings, desktop/strings_pt_BR.properties -->
 <resources>
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <!-- "Cancel" → iOS corpus: "Cancelar" -->
     <string name="common_back">Voltar</string>
+    <string name="nav_history_back">Voltar</string>
+    <string name="nav_history_forward">Avançar</string>
     <string name="common_cancel">Cancelar</string>
     <!-- "Save" → new -->
     <string name="common_save">Salvar</string>
@@ -73,6 +75,7 @@
     <string name="grid_search_videos_hint">Pesquisar vídeos…</string>
     <string name="grid_selected_count">%1$d selecionado(s)</string>
     <string name="grid_clear_selection">Limpar seleção</string>
+    <string name="grid_select_all">Selecionar tudo</string>
     <string name="grid_open_library_panel">Abrir painel da biblioteca</string>
     <!-- "Search" → iOS corpus: "Pesquisar" -->
     <string name="grid_search">Pesquisar</string>
@@ -99,6 +102,10 @@
     <string name="grid_locations">Localizações</string>
     <!-- "Keywords" → kit corpus: "Palavras-chave" -->
     <string name="grid_keywords">Palavras-chave</string>
+    <string name="grid_keyword_actions">Ações da palavra-chave</string>
+    <string name="grid_delete_keyword">Excluir palavra-chave</string>
+    <string name="grid_delete_keyword_title">Excluir palavra-chave?</string>
+    <string name="grid_delete">Excluir</string>
     <string name="grid_collections">Coleções</string>
     <!-- "No videos found" → kit corpus: "Nenhum vídeo encontrado" -->
     <string name="grid_no_videos">Nenhum vídeo</string>
@@ -118,6 +125,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d vídeo</item>
         <item quantity="other">%1$d vídeos</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" será removida de %2$d vídeo. Esta ação não pode ser desfeita.</item>
+        <item quantity="other">\"%1$s\" será removida de %2$d vídeos. Esta ação não pode ser desfeita.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d vídeo</item>
@@ -237,10 +248,20 @@
     <string name="detail_field_bitrate">Taxa de bits</string>
     <string name="detail_field_frames">Quadros</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Vídeo espacial</string>
+    <string name="detail_field_360">Vídeo 360°</string>
+    <string name="detail_field_gps_track">Trajeto GPS</string>
     <!-- "Yes" → kit corpus: "Sim" -->
     <string name="detail_value_yes">Sim</string>
     <!-- "Color space" → kit corpus: "Espaço de cor" -->
     <string name="detail_field_color_space">Espaço de cor</string>
+    <string name="detail_field_dynamic_range">Faixa dinâmica</string>
+    <string name="detail_field_capture_rate">Taxa de captura</string>
+    <string name="detail_field_timecode">Timecode</string>
+    <string name="detail_field_bit_depth">Profundidade de bits</string>
+    <string name="detail_field_audio_bit_depth">Profundidade de bits do áudio</string>
+    <string name="detail_field_audio_language">Idioma do áudio</string>
+    <string name="detail_field_audio_tracks">Faixas de áudio</string>
     <string name="detail_field_resolution_status">Status de resolução</string>
     <!-- "Full resolution" → kit corpus: "Resolução completa" -->
     <string name="detail_value_full_resolution">Resolução completa</string>
@@ -542,6 +563,8 @@
     <string name="err_apply_keyword">Falha ao criar/aplicar a palavra-chave \'%1$s\'</string>
     <!-- err_apply_keyword_detail: kit corpus: "Apply keyword failed: %@" → "Falha ao aplicar palavra-chave: %@" -->
     <string name="err_apply_keyword_detail">Falha ao aplicar palavra-chave: %1$s</string>
+    <string name="err_delete_keyword">Falha ao excluir palavra-chave</string>
+    <string name="err_delete_keyword_detail">Falha ao excluir a palavra-chave: %1$s</string>
     <!-- err_load_grid_settings: new -->
     <string name="err_load_grid_settings">Falha ao carregar configuração de estatísticas do card: %1$s</string>
     <!-- err_save_grid_settings: kit corpus: "Falha ao salvar configurações da grade: %@" -->
@@ -652,6 +675,25 @@
     <string name="offline_available_offline">Disponível offline</string>
     <!-- offline_browse_downloads: new -->
     <string name="offline_browse_downloads">Explorar downloads</string>
+    <string name="local_starting">Iniciando a biblioteca no dispositivo…</string>
+    <string name="local_start_failed">Não foi possível iniciar a biblioteca no dispositivo.</string>
+    <string name="local_permission_needed">O ReelVault precisa de acesso aos seus vídeos para criar uma biblioteca no dispositivo.</string>
+    <string name="local_importing_banner">Importando vídeos locais — mantenha o ReelVault aberto</string>
+    <string name="local_open_library">Abrir biblioteca no dispositivo</string>
+    <string name="local_this_device">Neste dispositivo</string>
+    <string name="grid_server_library">Servidor</string>
+    <string name="upload_action">Enviar ao servidor</string>
+    <string name="upload_title">Enviar para %1$s</string>
+    <string name="upload_preparing">Preparando…</string>
+    <string name="upload_uploading">Enviando…</string>
+    <string name="upload_done">Enviado</string>
+    <string name="upload_failed">Falhou</string>
+    <string name="upload_skipped">%1$d ignorados (não são arquivos do dispositivo)</string>
+    <string name="upload_close">Fechar</string>
+    <string name="offline_server_unreachable_title">Servidor inacessível</string>
+    <string name="offline_server_unreachable_message">Não é mais possível acessar o servidor ReelVault. Você pode explorar seus vídeos baixados offline.</string>
+    <string name="offline_go_offline">Ficar offline</string>
+    <string name="offline_keep_waiting">Continuar aguardando</string>
     <!-- offline_download_button: new -->
     <string name="offline_download_button">Baixar para uso offline</string>
     <!-- offline_downloaded_quality: new -->

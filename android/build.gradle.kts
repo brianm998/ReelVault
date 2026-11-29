@@ -22,10 +22,6 @@ android {
     // tasks; shared/settings.gradle.kts fixes that.
     lint {
         checkDependencies = false
-        // 40 keys have no translation in some or all locales. Keep them in the
-        // report as warnings until the translations land (not the jar problem
-        // above).
-        warning += "MissingTranslation"
     }
 
     defaultConfig {

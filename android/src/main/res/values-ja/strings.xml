@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">ReelVault</string>
     <!-- app_name omitted — falls back to the English default -->
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <!-- "Back" — new -->
     <string name="common_back">戻る</string>
+    <string name="nav_history_back">戻る</string>
+    <string name="nav_history_forward">進む</string>
     <!-- "Cancel" — kit/iOS corpus: 'キャンセル' -->
     <string name="common_cancel">キャンセル</string>
     <!-- "Save" — new -->
@@ -109,6 +112,7 @@
     <string name="grid_selected_count">%1$d 件選択</string>
     <!-- new -->
     <string name="grid_clear_selection">選択を解除</string>
+    <string name="grid_select_all">すべて選択</string>
     <!-- new -->
     <string name="grid_open_library_panel">ライブラリパネルを開く</string>
     <!-- iOS corpus: '検索' -->
@@ -151,6 +155,10 @@
     <string name="grid_locations">場所</string>
     <!-- kit/iOS/macOS corpus: 'キーワード' -->
     <string name="grid_keywords">キーワード</string>
+    <string name="grid_keyword_actions">キーワードの操作</string>
+    <string name="grid_delete_keyword">キーワードを削除</string>
+    <string name="grid_delete_keyword_title">キーワードを削除しますか？</string>
+    <string name="grid_delete">削除</string>
     <!-- kit corpus: (from 'Keywords') -->
     <string name="grid_collections">コレクション</string>
     <!-- kit corpus: 'No videos found' → '動画が見つかりません' -->
@@ -179,9 +187,15 @@
     <string name="grid_star_count">%1$d 星</string>
     <!-- ja CLDR: other only -->
     <plurals name="grid_video_count">
+        <item quantity="one">%1$d 本のビデオ</item>
         <item quantity="other">%1$d 本のビデオ</item>
     </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" は %2$d 本のビデオから削除されます。この操作は取り消せません。</item>
+        <item quantity="other">\"%1$s\" は %2$d 本のビデオから削除されます。この操作は取り消せません。</item>
+    </plurals>
     <plurals name="grid_location_video_count">
+        <item quantity="one">%1$d 本のビデオ</item>
         <item quantity="other">%1$d 本のビデオ</item>
     </plurals>
 
@@ -198,6 +212,7 @@
     <string name="map_geotagged_count">%1$d 件のジオタグ付き</string>
     <!-- ja CLDR: other only -->
     <plurals name="map_marker_video_count">
+        <item quantity="one">%1$d 本のビデオ</item>
         <item quantity="other">%1$d 本のビデオ</item>
     </plurals>
 
@@ -226,9 +241,11 @@
     <string name="local_permission_hint">設定 → アプリ → ReelVault → 権限で「ビデオ」の権限を許可すると、ローカルビデオを参照できます。</string>
     <!-- ja CLDR: other only -->
     <plurals name="local_uploaded_count">
+        <item quantity="one">%1$d 本のビデオをアップロードしました</item>
         <item quantity="other">%1$d 本のビデオをアップロードしました</item>
     </plurals>
     <plurals name="local_selected_upload_hint">
+        <item quantity="one">%1$d 本のビデオを選択中 — ↑ をタップしてサーバーにアップロード</item>
         <item quantity="other">%1$d 本のビデオを選択中 — ↑ をタップしてサーバーにアップロード</item>
     </plurals>
 
@@ -309,6 +326,7 @@
     <string name="settings_loading">読み込み中…</string>
     <!-- ja CLDR: other only -->
     <plurals name="settings_location_video_count">
+        <item quantity="one">%1$d 本のビデオ</item>
         <item quantity="other">%1$d 本のビデオ</item>
     </plurals>
 
@@ -355,10 +373,20 @@
     <string name="detail_field_frames">フレーム数</string>
     <!-- new -->
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">空間ビデオ</string>
+    <string name="detail_field_360">360°ビデオ</string>
+    <string name="detail_field_gps_track">GPSトラック</string>
     <!-- kit corpus: 'Yes' → 'はい' -->
     <string name="detail_value_yes">はい</string>
     <!-- kit corpus: 'Color space' → '色空間' -->
     <string name="detail_field_color_space">色空間</string>
+    <string name="detail_field_dynamic_range">ダイナミックレンジ</string>
+    <string name="detail_field_capture_rate">撮影フレームレート</string>
+    <string name="detail_field_timecode">タイムコード</string>
+    <string name="detail_field_bit_depth">ビット深度</string>
+    <string name="detail_field_audio_bit_depth">音声ビット深度</string>
+    <string name="detail_field_audio_language">音声の言語</string>
+    <string name="detail_field_audio_tracks">音声トラック</string>
     <!-- new -->
     <string name="detail_field_resolution_status">解像度ステータス</string>
     <!-- kit corpus: 'Full resolution' → 'フル解像度' -->
@@ -465,6 +493,7 @@
     <string name="detail_audio_channels_71">7.1 サラウンド</string>
     <!-- ja CLDR: other only -->
     <plurals name="detail_star_count">
+        <item quantity="one">%1$d 星</item>
         <item quantity="other">%1$d 星</item>
     </plurals>
 
@@ -557,12 +586,15 @@
     <string name="card_star">%1$d 星</string>
     <!-- ja CLDR: other only -->
     <plurals name="card_keyword_count">
+        <item quantity="one">%1$d 個のキーワード</item>
         <item quantity="other">%1$d 個のキーワード</item>
     </plurals>
     <plurals name="card_proxy_count">
+        <item quantity="one">%1$d 個のプロキシが利用可能</item>
         <item quantity="other">%1$d 個のプロキシが利用可能</item>
     </plurals>
     <plurals name="card_stack_count">
+        <item quantity="one">%1$d 件のスタック</item>
         <item quantity="other">%1$d 件のスタック</item>
     </plurals>
 
@@ -661,6 +693,7 @@
     <string name="batch_share_title">%1$d 本のビデオを共有</string>
     <!-- ja CLDR: other only -->
     <plurals name="batch_organize_title">
+        <item quantity="one">%1$d 本のビデオを整理</item>
         <item quantity="other">%1$d 本のビデオを整理</item>
     </plurals>
 
@@ -743,6 +776,8 @@
     <string name="err_apply_keyword">キーワード \'%1$s\' の作成/適用に失敗しました</string>
     <!-- kit corpus: 'Apply keyword failed: %@' → 'キーワードの適用に失敗しました: %@' (adapted) -->
     <string name="err_apply_keyword_detail">キーワードの適用に失敗しました: %1$s</string>
+    <string name="err_delete_keyword">キーワードの削除に失敗しました</string>
+    <string name="err_delete_keyword_detail">キーワードの削除に失敗しました: %1$s</string>
     <!-- new -->
     <string name="err_load_grid_settings">カード統計設定の読み込みに失敗しました: %1$s</string>
     <!-- kit corpus: 'Failed to save grid settings: %@' → 'グリッド設定の保存に失敗しました: %@' (adapted) -->
@@ -851,6 +886,25 @@
     <string name="offline_available_offline">オフラインで利用可能</string>
     <!-- new -->
     <string name="offline_browse_downloads">ダウンロードを参照</string>
+    <string name="local_starting">デバイス上のライブラリを起動中…</string>
+    <string name="local_start_failed">デバイス上のライブラリを起動できませんでした。</string>
+    <string name="local_permission_needed">デバイス上のライブラリを作成するには、ReelVaultがビデオにアクセスする必要があります。</string>
+    <string name="local_importing_banner">ローカルビデオを読み込み中 — ReelVaultを開いたままにしてください</string>
+    <string name="local_open_library">デバイス上のライブラリを開く</string>
+    <string name="local_this_device">このデバイス上</string>
+    <string name="grid_server_library">サーバー</string>
+    <string name="upload_action">サーバーにアップロード</string>
+    <string name="upload_title">%1$sにアップロード</string>
+    <string name="upload_preparing">準備中…</string>
+    <string name="upload_uploading">アップロード中…</string>
+    <string name="upload_done">アップロード済み</string>
+    <string name="upload_failed">失敗</string>
+    <string name="upload_skipped">%1$d 件をスキップしました（デバイス上のファイルではありません）</string>
+    <string name="upload_close">閉じる</string>
+    <string name="offline_server_unreachable_title">サーバーに接続できません</string>
+    <string name="offline_server_unreachable_message">ReelVaultサーバーに接続できなくなりました。ダウンロード済みのビデオはオフラインで閲覧できます。</string>
+    <string name="offline_go_offline">オフラインにする</string>
+    <string name="offline_keep_waiting">待機を続ける</string>
     <!-- new -->
     <string name="offline_download_button">オフライン用にダウンロード</string>
     <!-- new -->
@@ -949,6 +1003,7 @@
     <string name="stack_unstack_error">スタック解除に失敗しました: %1$s</string>
     <!-- ja CLDR: other only -->
     <plurals name="stack_combined_message">
+        <item quantity="one">%1$d 本のビデオのスタックに結合しました</item>
         <item quantity="other">%1$d 本のビデオのスタックに結合しました</item>
     </plurals>
 </resources>

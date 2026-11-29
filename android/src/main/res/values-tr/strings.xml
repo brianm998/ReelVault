@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name intentionally omitted — falls back to default "ReelVault" -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Geri</string>
+    <string name="nav_history_back">Geri</string>
+    <string name="nav_history_forward">İleri</string>
     <string name="common_cancel">İptal</string>
     <string name="common_save">Kaydet</string>
     <string name="common_done">Bitti</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Video ara…</string>
     <string name="grid_selected_count">%1$d seçildi</string>
     <string name="grid_clear_selection">Seçimi temizle</string>
+    <string name="grid_select_all">Tümünü seç</string>
     <string name="grid_open_library_panel">Kütüphane panelini aç</string>
     <string name="grid_search">Ara</string>
     <string name="grid_sort">Sırala</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Tüm Videolar</string>
     <string name="grid_locations">Konumlar</string>
     <string name="grid_keywords">Anahtar Kelimeler</string>
+    <string name="grid_keyword_actions">Anahtar kelime işlemleri</string>
+    <string name="grid_delete_keyword">Anahtar Kelimeyi Sil</string>
+    <string name="grid_delete_keyword_title">Anahtar Kelime Silinsin mi?</string>
+    <string name="grid_delete">Sil</string>
     <string name="grid_collections">Koleksiyonlar</string>
     <string name="grid_no_videos">Video yok</string>
     <string name="grid_processing">İşleniyor…</string>
@@ -95,6 +102,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" %2$d videodan kaldırılacak. Bu işlem geri alınamaz.</item>
+        <item quantity="other">\"%1$s\" %2$d videodan kaldırılacak. Bu işlem geri alınamaz.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -198,8 +209,18 @@
     <string name="detail_field_bitrate">Bit hızı</string>
     <string name="detail_field_frames">Kareler</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Uzamsal Video</string>
+    <string name="detail_field_360">360° Video</string>
+    <string name="detail_field_gps_track">GPS İzi</string>
     <string name="detail_value_yes">Evet</string>
     <string name="detail_field_color_space">Renk uzayı</string>
+    <string name="detail_field_dynamic_range">Dinamik Aralık</string>
+    <string name="detail_field_capture_rate">Çekim Hızı</string>
+    <string name="detail_field_timecode">Zaman Kodu</string>
+    <string name="detail_field_bit_depth">Bit Derinliği</string>
+    <string name="detail_field_audio_bit_depth">Ses Bit Derinliği</string>
+    <string name="detail_field_audio_language">Ses Dili</string>
+    <string name="detail_field_audio_tracks">Ses Parçaları</string>
     <string name="detail_field_resolution_status">Çözünürlük Durumu</string>
     <string name="detail_value_full_resolution">Tam çözünürlük</string>
     <string name="detail_value_not_full_resolution">Tam çözünürlük değil</string>
@@ -412,6 +433,8 @@
     <!-- ── Errors ─────────────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">\'%1$s\' anahtar kelimesi oluşturulamadı/uygulanamadı</string>
     <string name="err_apply_keyword_detail">Anahtar kelime uygulanamadı: %1$s</string>
+    <string name="err_delete_keyword">Anahtar kelime silinemedi</string>
+    <string name="err_delete_keyword_detail">Anahtar kelime silme başarısız: %1$s</string>
     <string name="err_load_grid_settings">Kart istatistikleri yapılandırması yüklenemedi: %1$s</string>
     <string name="err_save_grid_settings">Kart istatistikleri yapılandırması kaydedilemedi: %1$s</string>
 
@@ -470,6 +493,25 @@
     <!-- ── Offline downloads ──────────────────────────────────────────────── -->
     <string name="offline_available_offline">Çevrimdışı kullanılabilir</string>
     <string name="offline_browse_downloads">İndirmelere Gözat</string>
+    <string name="local_starting">Cihazdaki kütüphane başlatılıyor…</string>
+    <string name="local_start_failed">Cihazdaki kütüphane başlatılamadı.</string>
+    <string name="local_permission_needed">ReelVault\'un cihazda bir kütüphane oluşturmak için videolarınıza erişmesi gerekiyor.</string>
+    <string name="local_importing_banner">Yerel videolar içe aktarılıyor — ReelVault\'u açık tutun</string>
+    <string name="local_open_library">Cihazdaki Kütüphaneyi Aç</string>
+    <string name="local_this_device">Bu Cihazda</string>
+    <string name="grid_server_library">Sunucu</string>
+    <string name="upload_action">Sunucuya Yükle</string>
+    <string name="upload_title">%1$s sunucusuna yükle</string>
+    <string name="upload_preparing">Hazırlanıyor…</string>
+    <string name="upload_uploading">Yükleniyor…</string>
+    <string name="upload_done">Yüklendi</string>
+    <string name="upload_failed">Başarısız</string>
+    <string name="upload_skipped">%1$d atlandı (cihazdaki dosyalar değil)</string>
+    <string name="upload_close">Kapat</string>
+    <string name="offline_server_unreachable_title">Sunucuya Ulaşılamıyor</string>
+    <string name="offline_server_unreachable_message">ReelVault sunucusuna artık ulaşılamıyor. İndirdiğiniz videolara çevrimdışı göz atabilirsiniz.</string>
+    <string name="offline_go_offline">Çevrimdışı Ol</string>
+    <string name="offline_keep_waiting">Beklemeye Devam Et</string>
     <string name="offline_download_button">Çevrimdışı İndir</string>
     <string name="offline_downloaded_quality">İndirildi</string>
     <string name="offline_downloading">İndiriliyor…</string>

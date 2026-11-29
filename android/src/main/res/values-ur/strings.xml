@@ -59,6 +59,7 @@
     <string name="grid_search_videos_hint">ویڈیوز تلاش کریں…</string>
     <string name="grid_selected_count">%1$d selected</string>
     <string name="grid_clear_selection">انتخاب صاف کریں</string>
+    <string name="grid_select_all">سب منتخب کریں</string>
     <string name="grid_open_library_panel">لائبریری پینل کھولیں</string>
     <string name="grid_search">تلاش کریں</string>
     <string name="grid_sort">ترتیب</string>
@@ -82,6 +83,10 @@
     <string name="grid_all_videos">All Videos</string>
     <string name="grid_locations">مقامات</string>
     <string name="grid_keywords">کلیدی الفاظ</string>
+    <string name="grid_keyword_actions">کلیدی لفظ کی کارروائیاں</string>
+    <string name="grid_delete_keyword">کلیدی لفظ حذف کریں</string>
+    <string name="grid_delete_keyword_title">کلیدی لفظ حذف کریں؟</string>
+    <string name="grid_delete">حذف کریں</string>
     <string name="grid_collections">مجموعے</string>
     <string name="grid_no_videos">کوئی ویڈیو نہیں</string>
     <string name="grid_processing">پراسیسنگ جاری ہے…</string>
@@ -99,6 +104,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" کو %2$d ویڈیو سے ہٹا دیا جائے گا۔ اسے واپس نہیں کیا جا سکتا۔</item>
+        <item quantity="other">\"%1$s\" کو %2$d ویڈیوز سے ہٹا دیا جائے گا۔ اسے واپس نہیں کیا جا سکتا۔</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -455,6 +464,8 @@
     <string name="err_remove_from_collection_detail">مجموعہ سے حذف کرنے میں ناکامی: %1$s</string>
     <string name="err_apply_keyword">Failed to create/apply keyword \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Apply keyword failed: %1$s</string>
+    <string name="err_delete_keyword">کلیدی لفظ حذف کرنے میں ناکامی</string>
+    <string name="err_delete_keyword_detail">کلیدی لفظ حذف کرنا ناکام ہوا: %1$s</string>
     <string name="err_load_grid_settings">کارڈ اعداد و شمار کنفیگریشن لوڈ کرنے میں ناکامی: %1$s</string>
     <string name="err_save_grid_settings">کارڈ اعداد و شمار کنفیگریشن محفوظ کرنے میں ناکامی: %1$s</string>
     <string name="scan_target_default">لائبریری</string>
