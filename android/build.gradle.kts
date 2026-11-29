@@ -6,13 +6,23 @@ plugins {
     kotlin("android") version "1.9.22"
 }
 
+// No androidTest sources exist, and AGP's androidTest lint-model generation
+// fails on the :shared project dependency ("Could not find jar for project
+// :shared"). Disable the component so those tasks are never created.
+androidComponents {
+    beforeVariants { variantBuilder ->
+        variantBuilder.enableAndroidTest = false
+    }
+}
+
 android {
     namespace = "com.reelvault.android"
     compileSdk = 35
 
     // :shared is a plain kotlin("jvm") module; lint's checkDependencies looks
     // for a lint jar from it and fails ("Could not find jar for project
-    // :shared"). Lint only this module.
+    // :shared"). Lint only this module. The androidTest component is also
+    // disabled (see androidComponents below) for the same reason.
     lint {
         checkDependencies = false
     }
