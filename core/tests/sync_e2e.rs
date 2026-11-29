@@ -223,7 +223,6 @@ async fn push_then_pull_download_and_ingest_between_two_daemons() {
         .prepare_rendition(GrpcRequest::new(PrepareRenditionRequest {
             video_id: b2.clone(),
             target_height: 480,
-            ..Default::default()
         }))
         .await
         .unwrap()
