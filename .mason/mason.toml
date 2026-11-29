@@ -126,13 +126,16 @@ fail_regex = "error:|\\*\\* BUILD FAILED \\*\\*"
 level = "t1"
 uses = { compile = 1 }
 
-# shared/ targets Java 17, kotlin-desktop/ Java 21. JAVA_HOME and ANDROID_HOME come from masond's
-# launchd environment (com.brianm998.mason.plist). This only compiles; unit tests are kotlin-test.
+# shared/ targets Java 17, kotlin-desktop/ Java 21. Every node that runs this suite needs JAVA_HOME
+# and an Android SDK (ANDROID_HOME) in its environment. masond's launchd plist
+# (com.brianm998.mason.plist) supplies them on Garth only; other nodes must set their own. The
+# preflight reports a node without an SDK as ANDROID-SDK-MISSING. This only compiles; unit tests
+# are kotlin-test.
 [suite.kotlin-build]
-command = "./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
+command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
 parser = "regex"
 pass_regex = "^KOTLIN-BUILD-OK$"
-fail_regex = "FAILURE: Build failed|^e: "
+fail_regex = "^ANDROID-SDK-MISSING|FAILURE: Build failed|^e: "
 level = "t1"
 uses = { compile = 1 }
 
