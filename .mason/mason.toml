@@ -129,10 +129,11 @@ uses = { compile = 1 }
 # shared/ targets Java 17, kotlin-desktop/ Java 21. Every node that runs this suite needs JAVA_HOME
 # and an Android SDK (ANDROID_HOME) in its environment. masond's launchd plist
 # (com.brianm998.mason.plist) supplies them on Garth only; other nodes must set their own. The
-# preflight reports a node without an SDK as ANDROID-SDK-MISSING. This only compiles; unit tests
-# are kotlin-test.
+# preflight reports a node without an SDK as ANDROID-SDK-MISSING. This compiles and runs
+# :android:lintDebug, the same lint android-ci.yml runs; unit tests are kotlin-test. Lint errors
+# fail the suite, lint warnings (including MissingTranslation, decision 1418) do not.
 [suite.kotlin-build]
-command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
+command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin :android:lintDebug --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
 parser = "regex"
 pass_regex = "^KOTLIN-BUILD-OK$"
 fail_regex = "^ANDROID-SDK-MISSING|FAILURE: Build failed|^e: "
