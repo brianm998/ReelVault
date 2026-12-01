@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name omitted — falls back to the English "ReelVault" -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Назад</string>
+    <string name="nav_history_back">Назад</string>
+    <string name="nav_history_forward">Вперёд</string>
     <string name="common_cancel">Отмена</string>
     <string name="common_save">Сохранить</string>
     <string name="common_done">Готово</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Поиск видео…</string>
     <string name="grid_selected_count">%1$d выбрано</string>
     <string name="grid_clear_selection">Снять выделение</string>
+    <string name="grid_select_all">Выбрать всё</string>
     <string name="grid_open_library_panel">Открыть панель библиотеки</string>
     <string name="grid_search">Поиск</string>
     <string name="grid_sort">Сортировка</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Все видео</string>
     <string name="grid_locations">Расположения</string>
     <string name="grid_keywords">Ключевые слова</string>
+    <string name="grid_keyword_actions">Действия с ключевым словом</string>
+    <string name="grid_delete_keyword">Удалить ключевое слово</string>
+    <string name="grid_delete_keyword_title">Удалить ключевое слово?</string>
+    <string name="grid_delete">Удалить</string>
     <string name="grid_collections">Коллекции</string>
     <string name="grid_no_videos">Нет видео</string>
     <string name="grid_processing">Обработка…</string>
@@ -97,6 +104,12 @@
         <item quantity="few">%1$d видео</item>
         <item quantity="many">%1$d видео</item>
         <item quantity="other">%1$d видео</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">«%1$s» будет удалено из %2$d видео. Это действие нельзя отменить.</item>
+        <item quantity="few">«%1$s» будет удалено из %2$d видео. Это действие нельзя отменить.</item>
+        <item quantity="many">«%1$s» будет удалено из %2$d видео. Это действие нельзя отменить.</item>
+        <item quantity="other">«%1$s» будет удалено из %2$d видео. Это действие нельзя отменить.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d видео</item>
@@ -210,8 +223,18 @@
     <string name="detail_field_bitrate">Битрейт</string>
     <string name="detail_field_frames">Кадры</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Пространственное видео</string>
+    <string name="detail_field_360">Видео 360°</string>
+    <string name="detail_field_gps_track">GPS-трек</string>
     <string name="detail_value_yes">Да</string>
     <string name="detail_field_color_space">Цветовое пространство</string>
+    <string name="detail_field_dynamic_range">Динамический диапазон</string>
+    <string name="detail_field_capture_rate">Частота съёмки</string>
+    <string name="detail_field_timecode">Тайм-код</string>
+    <string name="detail_field_bit_depth">Битовая глубина</string>
+    <string name="detail_field_audio_bit_depth">Битовая глубина звука</string>
+    <string name="detail_field_audio_language">Язык звука</string>
+    <string name="detail_field_audio_tracks">Звуковые дорожки</string>
     <string name="detail_field_resolution_status">Статус разрешения</string>
     <string name="detail_value_full_resolution">Полное разрешение</string>
     <string name="detail_value_not_full_resolution">Не полное разрешение</string>
@@ -434,6 +457,8 @@
     <!-- ── Errors (batch / grid settings / keyword) ───────────────────────── -->
     <string name="err_apply_keyword">Не удалось создать/применить ключевое слово \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Применение ключевого слова не удалось: %1$s</string>
+    <string name="err_delete_keyword">Не удалось удалить ключевое слово</string>
+    <string name="err_delete_keyword_detail">Удаление ключевого слова не удалось: %1$s</string>
     <string name="err_load_grid_settings">Не удалось загрузить конфигурацию статистики карточек: %1$s</string>
     <string name="err_save_grid_settings">Не удалось сохранить конфигурацию статистики карточек: %1$s</string>
 
@@ -494,6 +519,25 @@
     <!-- ── Offline / Downloads ───────────────────────────────────────────── -->
     <string name="offline_available_offline">Доступно офлайн</string>
     <string name="offline_browse_downloads">Просмотр загрузок</string>
+    <string name="local_starting">Запуск библиотеки на устройстве…</string>
+    <string name="local_start_failed">Не удалось запустить библиотеку на устройстве.</string>
+    <string name="local_permission_needed">ReelVault нужен доступ к вашим видео, чтобы создать библиотеку на устройстве.</string>
+    <string name="local_importing_banner">Импорт локальных видео — не закрывайте ReelVault</string>
+    <string name="local_open_library">Открыть библиотеку на устройстве</string>
+    <string name="local_this_device">На этом устройстве</string>
+    <string name="grid_server_library">Сервер</string>
+    <string name="upload_action">Загрузить на сервер</string>
+    <string name="upload_title">Загрузить на %1$s</string>
+    <string name="upload_preparing">Подготовка…</string>
+    <string name="upload_uploading">Загрузка…</string>
+    <string name="upload_done">Загружено</string>
+    <string name="upload_failed">Ошибка</string>
+    <string name="upload_skipped">Пропущено: %1$d (это не файлы на устройстве)</string>
+    <string name="upload_close">Закрыть</string>
+    <string name="offline_server_unreachable_title">Сервер недоступен</string>
+    <string name="offline_server_unreachable_message">Сервер ReelVault больше недоступен. Вы можете просматривать загруженные видео офлайн.</string>
+    <string name="offline_go_offline">Перейти в офлайн</string>
+    <string name="offline_keep_waiting">Продолжить ожидание</string>
     <string name="offline_download_button">Загрузить для офлайн-просмотра</string>
     <string name="offline_downloaded_quality">Загружено как</string>
     <string name="offline_downloading">Загрузка…</string>

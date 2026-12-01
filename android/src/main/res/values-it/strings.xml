@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name omitted — falls back to default (ReelVault) -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Indietro</string>
+    <string name="nav_history_back">Indietro</string>
+    <string name="nav_history_forward">Avanti</string>
     <string name="common_cancel">Annulla</string>
     <string name="common_save">Salva</string>
     <string name="common_done">Fine</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Cerca video…</string>
     <string name="grid_selected_count">%1$d selezionati</string>
     <string name="grid_clear_selection">Cancella selezione</string>
+    <string name="grid_select_all">Seleziona tutto</string>
     <string name="grid_open_library_panel">Apri pannello libreria</string>
     <string name="grid_search">Cerca</string>
     <string name="grid_sort">Ordina</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Tutti i video</string>
     <string name="grid_locations">Posizioni</string>
     <string name="grid_keywords">Parole chiave</string>
+    <string name="grid_keyword_actions">Azioni parola chiave</string>
+    <string name="grid_delete_keyword">Elimina parola chiave</string>
+    <string name="grid_delete_keyword_title">Eliminare la parola chiave?</string>
+    <string name="grid_delete">Elimina</string>
     <string name="grid_collections">Raccolte</string>
     <string name="grid_no_videos">Nessun video</string>
     <string name="grid_processing">Elaborazione…</string>
@@ -95,6 +102,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" verrà rimossa da %2$d video. Questa azione non può essere annullata.</item>
+        <item quantity="other">\"%1$s\" verrà rimossa da %2$d video. Questa azione non può essere annullata.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -123,7 +134,7 @@
     <string name="local_not_connected_hint">Non connesso — connettiti a un server ReelVault per caricare</string>
     <string name="local_uploaded">Caricato</string>
     <string name="local_video_access_denied">Accesso ai video negato</string>
-    <string name="local_permission_hint">Concedi il permesso "Video" in Impostazioni → App → ReelVault → Autorizzazioni per sfogliare i video locali.</string>
+    <string name="local_permission_hint">Concedi il permesso \"Video\" in Impostazioni → App → ReelVault → Autorizzazioni per sfogliare i video locali.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d video caricato</item>
         <item quantity="other">%1$d video caricati</item>
@@ -198,8 +209,18 @@
     <string name="detail_field_bitrate">Bitrate</string>
     <string name="detail_field_frames">Fotogrammi</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Video spaziale</string>
+    <string name="detail_field_360">Video a 360°</string>
+    <string name="detail_field_gps_track">Traccia GPS</string>
     <string name="detail_value_yes">Sì</string>
     <string name="detail_field_color_space">Spazio colore</string>
+    <string name="detail_field_dynamic_range">Gamma dinamica</string>
+    <string name="detail_field_capture_rate">Frequenza di acquisizione</string>
+    <string name="detail_field_timecode">Timecode</string>
+    <string name="detail_field_bit_depth">Profondità di bit</string>
+    <string name="detail_field_audio_bit_depth">Profondità di bit audio</string>
+    <string name="detail_field_audio_language">Lingua audio</string>
+    <string name="detail_field_audio_tracks">Tracce audio</string>
     <string name="detail_field_resolution_status">Stato risoluzione</string>
     <string name="detail_value_full_resolution">Risoluzione piena</string>
     <string name="detail_value_not_full_resolution">Non risoluzione piena</string>
@@ -412,6 +433,8 @@
     <!-- ── Error messages ─────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">Creazione/applicazione parola chiave \'%1$s\' non riuscita</string>
     <string name="err_apply_keyword_detail">Applicazione parola chiave non riuscita: %1$s</string>
+    <string name="err_delete_keyword">Impossibile eliminare la parola chiave</string>
+    <string name="err_delete_keyword_detail">Eliminazione parola chiave non riuscita: %1$s</string>
     <string name="err_load_grid_settings">Caricamento configurazione statistiche card non riuscito: %1$s</string>
     <string name="err_save_grid_settings">Salvataggio configurazione statistiche card non riuscito: %1$s</string>
 
@@ -472,16 +495,35 @@
     <!-- ── Offline downloads ──────────────────────────────────────────────── -->
     <string name="offline_available_offline">Disponibile offline</string>
     <string name="offline_browse_downloads">Sfoglia download</string>
+    <string name="local_starting">Avvio della libreria sul dispositivo…</string>
+    <string name="local_start_failed">Impossibile avviare la libreria sul dispositivo.</string>
+    <string name="local_permission_needed">ReelVault deve accedere ai tuoi video per creare una libreria sul dispositivo.</string>
+    <string name="local_importing_banner">Importazione dei video locali — tieni aperto ReelVault</string>
+    <string name="local_open_library">Apri libreria sul dispositivo</string>
+    <string name="local_this_device">Su questo dispositivo</string>
+    <string name="grid_server_library">Server</string>
+    <string name="upload_action">Carica sul server</string>
+    <string name="upload_title">Carica su %1$s</string>
+    <string name="upload_preparing">Preparazione…</string>
+    <string name="upload_uploading">Caricamento in corso…</string>
+    <string name="upload_done">Caricato</string>
+    <string name="upload_failed">Non riuscito</string>
+    <string name="upload_skipped">%1$d ignorati (non sono file sul dispositivo)</string>
+    <string name="upload_close">Chiudi</string>
+    <string name="offline_server_unreachable_title">Server non raggiungibile</string>
+    <string name="offline_server_unreachable_message">Il server ReelVault non è più raggiungibile. Puoi sfogliare offline i video scaricati.</string>
+    <string name="offline_go_offline">Passa offline</string>
+    <string name="offline_keep_waiting">Continua ad attendere</string>
     <string name="offline_download_button">Scarica per uso offline</string>
     <string name="offline_downloaded_quality">Scaricato come</string>
     <string name="offline_downloading">Download in corso…</string>
-    <string name="offline_empty_desc">Quando sei connesso a un server, scegli "Scarica per uso offline" su un video per guardarlo qui senza connessione.</string>
+    <string name="offline_empty_desc">Quando sei connesso a un server, scegli \"Scarica per uso offline\" su un video per guardarlo qui senza connessione.</string>
     <string name="offline_empty_title">Nessun download</string>
     <string name="offline_file_missing">Questo download non è presente sul dispositivo.</string>
     <string name="offline_quality_720p">720p (più leggero)</string>
     <string name="offline_quality_original">Originale</string>
     <string name="offline_quality_title">Qualità download</string>
-    <string name="offline_remove_body">"%1$s" verrà eliminato da questo dispositivo.</string>
+    <string name="offline_remove_body">\"%1$s\" verrà eliminato da questo dispositivo.</string>
     <string name="offline_remove_confirm">Rimuovi</string>
     <string name="offline_remove_download">Rimuovi download</string>
     <string name="offline_remove_title">Rimuovere il download?</string>

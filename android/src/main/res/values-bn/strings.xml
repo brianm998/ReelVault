@@ -59,6 +59,7 @@
     <string name="grid_search_videos_hint">ভিডিও অনুসন্ধান করুন…</string>
     <string name="grid_selected_count">%1$d selected</string>
     <string name="grid_clear_selection">নির্বাচন সরান</string>
+    <string name="grid_select_all">সব নির্বাচন করুন</string>
     <string name="grid_open_library_panel">লাইব্রেরি প্যানেল খুলুন</string>
     <string name="grid_search">অনুসন্ধান</string>
     <string name="grid_sort">বাছাই করুন</string>
@@ -82,11 +83,15 @@
     <string name="grid_all_videos">সকল ভিডিও</string>
     <string name="grid_locations">অবস্থানসমূহ</string>
     <string name="grid_keywords">কীওয়ার্ডসমূহ</string>
+    <string name="grid_keyword_actions">কীওয়ার্ড অ্যাকশন</string>
+    <string name="grid_delete_keyword">কীওয়ার্ড মুছুন</string>
+    <string name="grid_delete_keyword_title">কীওয়ার্ড মুছবেন?</string>
+    <string name="grid_delete">মুছুন</string>
     <string name="grid_collections">সংগ্রহসমূহ</string>
     <string name="grid_no_videos">কোনো ভিডিও নেই</string>
     <string name="grid_processing">প্রক্রিয়া করা হচ্ছে…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">No videos match \&quot;%1$s\&quot;</string>
+    <string name="grid_no_videos_match_search">No videos match \"%1$s\"</string>
     <string name="grid_no_videos_with_keyword">এই কীওয়ার্ড সহ কোনো ভিডিও নেই</string>
     <string name="grid_collection_empty">এই সংগ্রহটি খালি</string>
     <string name="grid_smart_collection_empty">এই স্মার্ট সংকলনের সাথে কোনো ভিডিও মেলে না</string>
@@ -99,6 +104,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">%2$dটি ভিডিও থেকে \"%1$s\" সরানো হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।</item>
+        <item quantity="other">%2$dটি ভিডিও থেকে \"%1$s\" সরানো হবে। এটি পূর্বাবস্থায় ফেরানো যাবে না।</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -129,7 +138,7 @@
     <string name="local_not_connected_hint">সংযুক্ত নয় — আপলোড করতে একটি ReelVault সার্ভারে সংযুক্ত হন</string>
     <string name="local_uploaded">আপলোড হয়েছে</string>
     <string name="local_video_access_denied">ভিডিও অ্যাক্সেস অস্বীকৃত</string>
-    <string name="local_permission_hint">Grant \&quot;Videos\&quot; permission in Settings → Apps → ReelVault → Permissions to browse local videos.</string>
+    <string name="local_permission_hint">Grant \"Videos\" permission in Settings → Apps → ReelVault → Permissions to browse local videos.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Uploaded %1$d video</item>
         <item quantity="other">Uploaded %1$d videos</item>
@@ -455,6 +464,8 @@
     <string name="err_remove_from_collection_detail">সংগ্রহ থেকে সরাতে ব্যর্থ হয়েছে: %1$s</string>
     <string name="err_apply_keyword">Failed to create/apply keyword \'%1$s\'</string>
     <string name="err_apply_keyword_detail">কীওয়ার্ড প্রয়োগ ব্যর্থ হয়েছে: %1$s</string>
+    <string name="err_delete_keyword">কীওয়ার্ড মুছতে ব্যর্থ হয়েছে</string>
+    <string name="err_delete_keyword_detail">কীওয়ার্ড মোছা ব্যর্থ হয়েছে: %1$s</string>
     <string name="err_load_grid_settings">কার্ড-স্ট্যাটস কনফিগারেশন লোড করতে ব্যর্থ হয়েছে: %1$s</string>
     <string name="err_save_grid_settings">কার্ড-স্ট্যাটস কনফিগারেশন সংরক্ষণ করতে ব্যর্থ হয়েছে: %1$s</string>
     <string name="scan_target_default">লাইব্রেরি</string>
@@ -522,7 +533,7 @@
     <!-- ── Offline library ────────────────────────────────────────────── -->
     <string name="offline_title">ডাউনলোড হয়েছে</string>
     <string name="offline_empty_title">কোনো ডাউনলোড নেই</string>
-    <string name="offline_empty_desc">While connected to a server, choose &quot;Download for Offline&quot; on a video to watch it here without a connection.</string>
+    <string name="offline_empty_desc">While connected to a server, choose \"Download for Offline\" on a video to watch it here without a connection.</string>
     <string name="offline_section_title">অফলাইন</string>
     <string name="offline_available_offline">অফলাইনে উপলব্ধ</string>
     <string name="offline_downloading">ডাউনলোড হচ্ছে…</string>
@@ -532,7 +543,7 @@
     <string name="offline_quality_720p">720p (ছোট)</string>
     <string name="offline_remove_download">ডাউনলোড সরান</string>
     <string name="offline_remove_title">ডাউনলোড সরাবেন?</string>
-    <string name="offline_remove_body">&quot;%1$s&quot; will be deleted from this device.</string>
+    <string name="offline_remove_body">\"%1$s\" will be deleted from this device.</string>
     <string name="offline_remove_confirm">সরান</string>
     <string name="offline_file_missing">এই ডাউনলোডটি ডিভাইসে নেই।</string>
     <string name="offline_downloaded_quality">হিসেবে ডাউনলোড হয়েছে</string>

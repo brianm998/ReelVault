@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Zpět</string>
+    <string name="nav_history_back">Zpět</string>
+    <string name="nav_history_forward">Vpřed</string>
     <string name="common_cancel">Zrušit</string>
     <string name="common_save">Uložit</string>
     <string name="common_done">Hotovo</string>
@@ -57,6 +60,7 @@
     <string name="grid_search_videos_hint">Prohledat videa…</string>
     <string name="grid_selected_count">%1$d vybráno</string>
     <string name="grid_clear_selection">Zrušit výběr</string>
+    <string name="grid_select_all">Vybrat vše</string>
     <string name="grid_open_library_panel">Otevřít panel knihovny</string>
     <string name="grid_search">Hledat</string>
     <string name="grid_sort">Seřadit</string>
@@ -78,11 +82,15 @@
     <string name="grid_all_videos">Všechna videa</string>
     <string name="grid_locations">Umístění</string>
     <string name="grid_keywords">Klíčová slova</string>
+    <string name="grid_keyword_actions">Akce klíčového slova</string>
+    <string name="grid_delete_keyword">Smazat klíčové slovo</string>
+    <string name="grid_delete_keyword_title">Smazat klíčové slovo?</string>
+    <string name="grid_delete">Smazat</string>
     <string name="grid_collections">Kolekce</string>
     <string name="grid_no_videos">Žádná videa</string>
     <string name="grid_processing">Zpracovávám…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">Žádné video neodpovídá „%1$s"</string>
+    <string name="grid_no_videos_match_search">Žádné video neodpovídá „%1$s“</string>
     <string name="grid_no_videos_with_keyword">Žádné video s tímto klíčovým slovem</string>
     <string name="grid_collection_empty">Tato kolekce je prázdná</string>
     <string name="grid_no_videos_in_library">Žádná videa v knihovně</string>
@@ -96,6 +104,12 @@
         <item quantity="few">%1$d videa</item>
         <item quantity="many">%1$d videa</item>
         <item quantity="other">%1$d videí</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">Klíčové slovo „%1$s“ bude odebráno z %2$d videa. Tuto akci nelze vrátit zpět.</item>
+        <item quantity="few">Klíčové slovo „%1$s“ bude odebráno ze %2$d videí. Tuto akci nelze vrátit zpět.</item>
+        <item quantity="many">Klíčové slovo „%1$s“ bude odebráno z %2$d videa. Tuto akci nelze vrátit zpět.</item>
+        <item quantity="other">Klíčové slovo „%1$s“ bude odebráno z %2$d videí. Tuto akci nelze vrátit zpět.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -128,7 +142,7 @@
     <string name="local_not_connected_hint">Nepřipojeno — připojte se k serveru ReelVault pro nahrání</string>
     <string name="local_uploaded">Nahráno</string>
     <string name="local_video_access_denied">Přístup k videím odepřen</string>
-    <string name="local_permission_hint">Udělte oprávnění „Videa" v Nastavení → Aplikace → ReelVault → Oprávnění pro procházení místních videí.</string>
+    <string name="local_permission_hint">Udělte oprávnění „Videa“ v Nastavení → Aplikace → ReelVault → Oprávnění pro procházení místních videí.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Nahráno %1$d video</item>
         <item quantity="few">Nahrána %1$d videa</item>
@@ -209,8 +223,18 @@
     <string name="detail_field_bitrate">Přenosová rychlost</string>
     <string name="detail_field_frames">Snímky</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Prostorové video</string>
+    <string name="detail_field_360">360° video</string>
+    <string name="detail_field_gps_track">Trasa GPS</string>
     <string name="detail_value_yes">Ano</string>
     <string name="detail_field_color_space">Barevný prostor</string>
+    <string name="detail_field_dynamic_range">Dynamický rozsah</string>
+    <string name="detail_field_capture_rate">Snímkovací frekvence záznamu</string>
+    <string name="detail_field_timecode">Časový kód</string>
+    <string name="detail_field_bit_depth">Bitová hloubka</string>
+    <string name="detail_field_audio_bit_depth">Bitová hloubka zvuku</string>
+    <string name="detail_field_audio_language">Jazyk zvuku</string>
+    <string name="detail_field_audio_tracks">Zvukové stopy</string>
     <string name="detail_field_resolution_status">Stav rozlišení</string>
     <string name="detail_value_full_resolution">Plné rozlišení</string>
     <string name="detail_value_not_full_resolution">Není plné rozlišení</string>
@@ -433,6 +457,8 @@
     <!-- ── Errors ─────────────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">Nepodařilo se vytvořit/použít klíčové slovo \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Použití klíčového slova selhalo: %1$s</string>
+    <string name="err_delete_keyword">Klíčové slovo se nepodařilo smazat</string>
+    <string name="err_delete_keyword_detail">Smazání klíčového slova selhalo: %1$s</string>
     <string name="err_load_grid_settings">Nepodařilo se načíst konfiguraci statistik karet: %1$s</string>
     <string name="err_save_grid_settings">Nepodařilo se uložit konfiguraci statistik karet: %1$s</string>
 
@@ -493,16 +519,35 @@
     <!-- ── Offline / downloads ────────────────────────────────────────────── -->
     <string name="offline_available_offline">K dispozici offline</string>
     <string name="offline_browse_downloads">Procházet stažená videa</string>
+    <string name="local_starting">Spouštění knihovny v zařízení…</string>
+    <string name="local_start_failed">Knihovnu v zařízení se nepodařilo spustit.</string>
+    <string name="local_permission_needed">ReelVault potřebuje přístup k vašim videím, aby mohl vytvořit knihovnu v zařízení.</string>
+    <string name="local_importing_banner">Importují se místní videa — nechte ReelVault otevřený</string>
+    <string name="local_open_library">Otevřít knihovnu v zařízení</string>
+    <string name="local_this_device">V tomto zařízení</string>
+    <string name="grid_server_library">Server</string>
+    <string name="upload_action">Nahrát na server</string>
+    <string name="upload_title">Nahrát na %1$s</string>
+    <string name="upload_preparing">Příprava…</string>
+    <string name="upload_uploading">Nahrávání…</string>
+    <string name="upload_done">Nahráno</string>
+    <string name="upload_failed">Selhalo</string>
+    <string name="upload_skipped">Přeskočeno: %1$d (nejsou to soubory v zařízení)</string>
+    <string name="upload_close">Zavřít</string>
+    <string name="offline_server_unreachable_title">Server je nedostupný</string>
+    <string name="offline_server_unreachable_message">Server ReelVault již není dostupný. Stažená videa můžete procházet offline.</string>
+    <string name="offline_go_offline">Přejít do režimu offline</string>
+    <string name="offline_keep_waiting">Dál čekat</string>
     <string name="offline_download_button">Stáhnout pro offline</string>
     <string name="offline_downloaded_quality">Staženo jako</string>
     <string name="offline_downloading">Stahuji…</string>
-    <string name="offline_empty_desc">Pokud jste připojeni k serveru, zvolte „Stáhnout pro offline" u videa a sledujte ho zde bez připojení.</string>
+    <string name="offline_empty_desc">Pokud jste připojeni k serveru, zvolte „Stáhnout pro offline“ u videa a sledujte ho zde bez připojení.</string>
     <string name="offline_empty_title">Žádná stažená videa</string>
     <string name="offline_file_missing">Toto stažené video chybí v zařízení.</string>
     <string name="offline_quality_720p">720p (menší)</string>
     <string name="offline_quality_original">Originál</string>
     <string name="offline_quality_title">Kvalita stahování</string>
-    <string name="offline_remove_body">„%1$s" bude smazáno z tohoto zařízení.</string>
+    <string name="offline_remove_body">„%1$s“ bude smazáno z tohoto zařízení.</string>
     <string name="offline_remove_confirm">Odebrat</string>
     <string name="offline_remove_download">Odebrat stažené video</string>
     <string name="offline_remove_title">Odebrat stažené video?</string>

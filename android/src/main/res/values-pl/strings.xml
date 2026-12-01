@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name intentionally omitted — falls back to the default "ReelVault" -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Wstecz</string>
+    <string name="nav_history_back">Wstecz</string>
+    <string name="nav_history_forward">Dalej</string>
     <string name="common_cancel">Anuluj</string>
     <string name="common_save">Zapisz</string>
     <string name="common_done">Gotowe</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Szukaj filmów…</string>
     <string name="grid_selected_count">Wybrano: %1$d</string>
     <string name="grid_clear_selection">Wyczyść zaznaczenie</string>
+    <string name="grid_select_all">Zaznacz wszystko</string>
     <string name="grid_open_library_panel">Otwórz panel biblioteki</string>
     <string name="grid_search">Szukaj</string>
     <string name="grid_sort">Sortuj</string>
@@ -79,11 +82,15 @@
     <string name="grid_all_videos">Wszystkie filmy</string>
     <string name="grid_locations">Lokalizacje</string>
     <string name="grid_keywords">Słowa kluczowe</string>
+    <string name="grid_keyword_actions">Działania na słowie kluczowym</string>
+    <string name="grid_delete_keyword">Usuń słowo kluczowe</string>
+    <string name="grid_delete_keyword_title">Usunąć słowo kluczowe?</string>
+    <string name="grid_delete">Usuń</string>
     <string name="grid_collections">Kolekcje</string>
     <string name="grid_no_videos">Brak filmów</string>
     <string name="grid_processing">Przetwarzanie…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">Brak filmów pasujących do „%1$s"</string>
+    <string name="grid_no_videos_match_search">Brak filmów pasujących do „%1$s”</string>
     <string name="grid_no_videos_with_keyword">Brak filmów z tym słowem kluczowym</string>
     <string name="grid_collection_empty">Ta kolekcja jest pusta</string>
     <string name="grid_no_videos_in_library">Brak filmów w bibliotece</string>
@@ -97,6 +104,12 @@
         <item quantity="few">%1$d filmy</item>
         <item quantity="many">%1$d filmów</item>
         <item quantity="other">%1$d filmów</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">Słowo kluczowe „%1$s” zostanie usunięte z %2$d filmu. Tej operacji nie można cofnąć.</item>
+        <item quantity="few">Słowo kluczowe „%1$s” zostanie usunięte z %2$d filmów. Tej operacji nie można cofnąć.</item>
+        <item quantity="many">Słowo kluczowe „%1$s” zostanie usunięte z %2$d filmów. Tej operacji nie można cofnąć.</item>
+        <item quantity="other">Słowo kluczowe „%1$s” zostanie usunięte z %2$d filmu. Tej operacji nie można cofnąć.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d film</item>
@@ -129,7 +142,7 @@
     <string name="local_not_connected_hint">Brak połączenia — połącz się z serwerem ReelVault, aby przesłać filmy</string>
     <string name="local_uploaded">Przesłano</string>
     <string name="local_video_access_denied">Odmowa dostępu do filmów</string>
-    <string name="local_permission_hint">Przyznaj uprawnienie „Filmy" w Ustawienia → Aplikacje → ReelVault → Uprawnienia, aby przeglądać lokalne filmy.</string>
+    <string name="local_permission_hint">Przyznaj uprawnienie „Filmy” w Ustawienia → Aplikacje → ReelVault → Uprawnienia, aby przeglądać lokalne filmy.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Przesłano %1$d film</item>
         <item quantity="few">Przesłano %1$d filmy</item>
@@ -210,8 +223,18 @@
     <string name="detail_field_bitrate">Przepływność</string>
     <string name="detail_field_frames">Klatki</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Wideo przestrzenne</string>
+    <string name="detail_field_360">Wideo 360°</string>
+    <string name="detail_field_gps_track">Ślad GPS</string>
     <string name="detail_value_yes">Tak</string>
     <string name="detail_field_color_space">Przestrzeń kolorów</string>
+    <string name="detail_field_dynamic_range">Zakres dynamiki</string>
+    <string name="detail_field_capture_rate">Częstotliwość rejestracji</string>
+    <string name="detail_field_timecode">Kod czasowy</string>
+    <string name="detail_field_bit_depth">Głębia bitowa</string>
+    <string name="detail_field_audio_bit_depth">Głębia bitowa dźwięku</string>
+    <string name="detail_field_audio_language">Język dźwięku</string>
+    <string name="detail_field_audio_tracks">Ścieżki dźwiękowe</string>
     <string name="detail_field_resolution_status">Status rozdzielczości</string>
     <string name="detail_value_full_resolution">Pełna rozdzielczość</string>
     <string name="detail_value_not_full_resolution">Niepełna rozdzielczość</string>
@@ -434,6 +457,8 @@
     <!-- ── Error strings ──────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">Nie można utworzyć/zastosować słowa kluczowego \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Stosowanie słowa kluczowego nie powiodło się: %1$s</string>
+    <string name="err_delete_keyword">Nie można usunąć słowa kluczowego</string>
+    <string name="err_delete_keyword_detail">Usuwanie słowa kluczowego nie powiodło się: %1$s</string>
     <string name="err_load_grid_settings">Nie można załadować konfiguracji statystyk karty: %1$s</string>
     <string name="err_save_grid_settings">Nie można zapisać konfiguracji statystyk karty: %1$s</string>
 
@@ -492,16 +517,35 @@
     <!-- ── Offline / downloads ────────────────────────────────────────────── -->
     <string name="offline_available_offline">Dostępne offline</string>
     <string name="offline_browse_downloads">Przeglądaj pobrane</string>
+    <string name="local_starting">Uruchamianie biblioteki na urządzeniu…</string>
+    <string name="local_start_failed">Nie można uruchomić biblioteki na urządzeniu.</string>
+    <string name="local_permission_needed">ReelVault potrzebuje dostępu do Twoich filmów, aby utworzyć bibliotekę na urządzeniu.</string>
+    <string name="local_importing_banner">Importowanie lokalnych filmów — nie zamykaj ReelVault</string>
+    <string name="local_open_library">Otwórz bibliotekę na urządzeniu</string>
+    <string name="local_this_device">Na tym urządzeniu</string>
+    <string name="grid_server_library">Serwer</string>
+    <string name="upload_action">Prześlij na serwer</string>
+    <string name="upload_title">Prześlij do %1$s</string>
+    <string name="upload_preparing">Przygotowywanie…</string>
+    <string name="upload_uploading">Przesyłanie…</string>
+    <string name="upload_done">Przesłano</string>
+    <string name="upload_failed">Niepowodzenie</string>
+    <string name="upload_skipped">Pominięto: %1$d (to nie są pliki na urządzeniu)</string>
+    <string name="upload_close">Zamknij</string>
+    <string name="offline_server_unreachable_title">Serwer nieosiągalny</string>
+    <string name="offline_server_unreachable_message">Serwer ReelVault nie jest już osiągalny. Możesz przeglądać pobrane filmy offline.</string>
+    <string name="offline_go_offline">Przejdź do trybu offline</string>
+    <string name="offline_keep_waiting">Czekaj dalej</string>
     <string name="offline_download_button">Pobierz do trybu offline</string>
     <string name="offline_downloaded_quality">Pobrano jako</string>
     <string name="offline_downloading">Pobieranie…</string>
-    <string name="offline_empty_desc">Podczas połączenia z serwerem wybierz „Pobierz do trybu offline" przy dowolnym wideo, aby oglądać je tutaj bez połączenia.</string>
+    <string name="offline_empty_desc">Podczas połączenia z serwerem wybierz „Pobierz do trybu offline” przy dowolnym wideo, aby oglądać je tutaj bez połączenia.</string>
     <string name="offline_empty_title">Brak pobranych</string>
     <string name="offline_file_missing">To pobranie nie jest dostępne na urządzeniu.</string>
     <string name="offline_quality_720p">720p (mniejszy)</string>
     <string name="offline_quality_original">Oryginał</string>
     <string name="offline_quality_title">Jakość pobierania</string>
-    <string name="offline_remove_body">„%1$s" zostanie usunięty z tego urządzenia.</string>
+    <string name="offline_remove_body">„%1$s” zostanie usunięty z tego urządzenia.</string>
     <string name="offline_remove_confirm">Usuń</string>
     <string name="offline_remove_download">Usuń pobranie</string>
     <string name="offline_remove_title">Usunąć pobranie?</string>

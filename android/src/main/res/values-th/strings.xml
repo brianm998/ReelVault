@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name omitted — falls back to the default "ReelVault" -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">ย้อนกลับ</string>
+    <string name="nav_history_back">ย้อนกลับ</string>
+    <string name="nav_history_forward">ไปข้างหน้า</string>
     <string name="common_cancel">ยกเลิก</string>
     <string name="common_save">บันทึก</string>
     <string name="common_done">เสร็จสิ้น</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">ค้นหาวิดีโอ…</string>
     <string name="grid_selected_count">เลือกแล้ว %1$d รายการ</string>
     <string name="grid_clear_selection">ยกเลิกการเลือก</string>
+    <string name="grid_select_all">เลือกทั้งหมด</string>
     <string name="grid_open_library_panel">เปิดแผงไลบรารี</string>
     <string name="grid_search">ค้นหา</string>
     <string name="grid_sort">จัดเรียง</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">วิดีโอทั้งหมด</string>
     <string name="grid_locations">ตำแหน่ง</string>
     <string name="grid_keywords">คีย์เวิร์ด</string>
+    <string name="grid_keyword_actions">การดำเนินการกับคีย์เวิร์ด</string>
+    <string name="grid_delete_keyword">ลบคีย์เวิร์ด</string>
+    <string name="grid_delete_keyword_title">ลบคีย์เวิร์ด?</string>
+    <string name="grid_delete">ลบ</string>
     <string name="grid_collections">คอลเลกชัน</string>
     <string name="grid_no_videos">ไม่มีวิดีโอ</string>
     <string name="grid_processing">กำลังประมวลผล…</string>
@@ -93,9 +100,15 @@
     <string name="grid_clear_location_filter">ล้างตัวกรองตำแหน่ง</string>
     <string name="grid_star_count">%1$d ดาว</string>
     <plurals name="grid_video_count">
+        <item quantity="one">%1$d วิดีโอ</item>
         <item quantity="other">%1$d วิดีโอ</item>
     </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" จะถูกนำออกจากวิดีโอ %2$d รายการ การดำเนินการนี้ไม่สามารถเลิกทำได้</item>
+        <item quantity="other">\"%1$s\" จะถูกนำออกจากวิดีโอ %2$d รายการ การดำเนินการนี้ไม่สามารถเลิกทำได้</item>
+    </plurals>
     <plurals name="grid_location_video_count">
+        <item quantity="one">%1$d วิดีโอ</item>
         <item quantity="other">%1$d วิดีโอ</item>
     </plurals>
 
@@ -106,6 +119,7 @@
     <string name="map_no_geotagged">ไม่มีวิดีโอที่มีข้อมูลตำแหน่ง\nวิดีโอที่มีข้อมูล GPS จะปรากฏที่นี่บนแผนที่</string>
     <string name="map_geotagged_count">%1$d รายการที่มีพิกัด</string>
     <plurals name="map_marker_video_count">
+        <item quantity="one">%1$d วิดีโอ</item>
         <item quantity="other">%1$d วิดีโอ</item>
     </plurals>
 
@@ -120,11 +134,13 @@
     <string name="local_not_connected_hint">ไม่ได้เชื่อมต่อ — เชื่อมต่อกับเซิร์ฟเวอร์ ReelVault เพื่ออัปโหลด</string>
     <string name="local_uploaded">อัปโหลดแล้ว</string>
     <string name="local_video_access_denied">ปฏิเสธการเข้าถึงวิดีโอ</string>
-    <string name="local_permission_hint">ให้สิทธิ์ "วิดีโอ" ในการตั้งค่า → แอป → ReelVault → สิทธิ์ เพื่อเรียกดูวิดีโอในเครื่อง</string>
+    <string name="local_permission_hint">ให้สิทธิ์ \"วิดีโอ\" ในการตั้งค่า → แอป → ReelVault → สิทธิ์ เพื่อเรียกดูวิดีโอในเครื่อง</string>
     <plurals name="local_uploaded_count">
+        <item quantity="one">อัปโหลด %1$d วิดีโอแล้ว</item>
         <item quantity="other">อัปโหลด %1$d วิดีโอแล้ว</item>
     </plurals>
     <plurals name="local_selected_upload_hint">
+        <item quantity="one">เลือก %1$d วิดีโอแล้ว — แตะ ↑ เพื่ออัปโหลดไปยังเซิร์ฟเวอร์</item>
         <item quantity="other">เลือก %1$d วิดีโอแล้ว — แตะ ↑ เพื่ออัปโหลดไปยังเซิร์ฟเวอร์</item>
     </plurals>
 
@@ -167,6 +183,7 @@
     <string name="settings_uptime">เวลาทำงาน</string>
     <string name="settings_loading">กำลังโหลด…</string>
     <plurals name="settings_location_video_count">
+        <item quantity="one">%1$d วิดีโอ</item>
         <item quantity="other">%1$d วิดีโอ</item>
     </plurals>
 
@@ -192,8 +209,18 @@
     <string name="detail_field_bitrate">บิตเรต</string>
     <string name="detail_field_frames">เฟรม</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">วิดีโอเชิงพื้นที่</string>
+    <string name="detail_field_360">วิดีโอ 360°</string>
+    <string name="detail_field_gps_track">เส้นทาง GPS</string>
     <string name="detail_value_yes">ใช่</string>
     <string name="detail_field_color_space">พื้นที่สี</string>
+    <string name="detail_field_dynamic_range">ช่วงไดนามิก</string>
+    <string name="detail_field_capture_rate">อัตราการบันทึกภาพ</string>
+    <string name="detail_field_timecode">ไทม์โค้ด</string>
+    <string name="detail_field_bit_depth">ความลึกบิต</string>
+    <string name="detail_field_audio_bit_depth">ความลึกบิตของเสียง</string>
+    <string name="detail_field_audio_language">ภาษาของเสียง</string>
+    <string name="detail_field_audio_tracks">แทร็กเสียง</string>
     <string name="detail_field_resolution_status">สถานะความละเอียด</string>
     <string name="detail_value_full_resolution">ความละเอียดเต็ม</string>
     <string name="detail_value_not_full_resolution">ความละเอียดไม่เต็ม</string>
@@ -247,6 +274,7 @@
     <string name="detail_audio_channels_51">5.1 เสียงรอบทิศทาง</string>
     <string name="detail_audio_channels_71">7.1 เสียงรอบทิศทาง</string>
     <plurals name="detail_star_count">
+        <item quantity="one">%1$d ดาว</item>
         <item quantity="other">%1$d ดาว</item>
     </plurals>
 
@@ -297,12 +325,15 @@
     <string name="card_file_offline">ไฟล์ออฟไลน์</string>
     <string name="card_star">%1$d ดาว</string>
     <plurals name="card_keyword_count">
+        <item quantity="one">%1$d คีย์เวิร์ด</item>
         <item quantity="other">%1$d คีย์เวิร์ด</item>
     </plurals>
     <plurals name="card_proxy_count">
+        <item quantity="one">%1$d พร็อกซีพร้อมใช้งาน</item>
         <item quantity="other">%1$d พร็อกซีพร้อมใช้งาน</item>
     </plurals>
     <plurals name="card_stack_count">
+        <item quantity="one">สแต็กจำนวน %1$d รายการ</item>
         <item quantity="other">สแต็กจำนวน %1$d รายการ</item>
     </plurals>
 
@@ -357,6 +388,7 @@
     <string name="batch_share_preparing">กำลังเตรียม %1$d วิดีโอ…</string>
     <string name="batch_share_title">แชร์ %1$d วิดีโอ</string>
     <plurals name="batch_organize_title">
+        <item quantity="one">จัดระเบียบ %1$d วิดีโอ</item>
         <item quantity="other">จัดระเบียบ %1$d วิดีโอ</item>
     </plurals>
 
@@ -402,6 +434,8 @@
     <!-- err -->
     <string name="err_apply_keyword">ไม่สามารถสร้าง/ใช้คีย์เวิร์ด \'%1$s\'</string>
     <string name="err_apply_keyword_detail">การใช้คีย์เวิร์ดล้มเหลว: %1$s</string>
+    <string name="err_delete_keyword">ไม่สามารถลบคีย์เวิร์ด</string>
+    <string name="err_delete_keyword_detail">การลบคีย์เวิร์ดล้มเหลว: %1$s</string>
     <string name="err_load_grid_settings">โหลดการตั้งค่าสถิติการ์ดไม่สำเร็จ: %1$s</string>
     <string name="err_save_grid_settings">บันทึกการตั้งค่าสถิติการ์ดไม่สำเร็จ: %1$s</string>
 
@@ -460,6 +494,25 @@
     <!-- offline -->
     <string name="offline_available_offline">พร้อมใช้งานออฟไลน์</string>
     <string name="offline_browse_downloads">เรียกดูการดาวน์โหลด</string>
+    <string name="local_starting">กำลังเริ่มไลบรารีบนอุปกรณ์…</string>
+    <string name="local_start_failed">ไม่สามารถเริ่มไลบรารีบนอุปกรณ์ได้</string>
+    <string name="local_permission_needed">ReelVault ต้องเข้าถึงวิดีโอของคุณเพื่อสร้างไลบรารีบนอุปกรณ์</string>
+    <string name="local_importing_banner">กำลังนำเข้าวิดีโอในเครื่อง — โปรดเปิด ReelVault ค้างไว้</string>
+    <string name="local_open_library">เปิดไลบรารีบนอุปกรณ์</string>
+    <string name="local_this_device">บนอุปกรณ์นี้</string>
+    <string name="grid_server_library">เซิร์ฟเวอร์</string>
+    <string name="upload_action">อัปโหลดไปยังเซิร์ฟเวอร์</string>
+    <string name="upload_title">อัปโหลดไปยัง %1$s</string>
+    <string name="upload_preparing">กำลังเตรียม…</string>
+    <string name="upload_uploading">กำลังอัปโหลด…</string>
+    <string name="upload_done">อัปโหลดแล้ว</string>
+    <string name="upload_failed">ไม่สำเร็จ</string>
+    <string name="upload_skipped">ข้าม %1$d รายการ (ไม่ใช่ไฟล์บนอุปกรณ์)</string>
+    <string name="upload_close">ปิด</string>
+    <string name="offline_server_unreachable_title">ไม่สามารถเข้าถึงเซิร์ฟเวอร์</string>
+    <string name="offline_server_unreachable_message">ไม่สามารถเข้าถึงเซิร์ฟเวอร์ ReelVault ได้อีกต่อไป คุณสามารถเรียกดูวิดีโอที่ดาวน์โหลดไว้แบบออฟไลน์ได้</string>
+    <string name="offline_go_offline">ใช้งานออฟไลน์</string>
+    <string name="offline_keep_waiting">รอต่อไป</string>
     <string name="offline_download_button">ดาวน์โหลดสำหรับออฟไลน์</string>
     <string name="offline_downloaded_quality">ดาวน์โหลดแล้วเป็น</string>
     <string name="offline_downloading">กำลังดาวน์โหลด…</string>
@@ -512,6 +565,7 @@
     <string name="stack_unstack">ยกเลิกสแต็ก</string>
     <string name="stack_unstack_error">การยกเลิกสแต็กล้มเหลว: %1$s</string>
     <plurals name="stack_combined_message">
+        <item quantity="one">รวมเป็นสแต็กจำนวน %1$d รายการแล้ว</item>
         <item quantity="other">รวมเป็นสแต็กจำนวน %1$d รายการแล้ว</item>
     </plurals>
 </resources>

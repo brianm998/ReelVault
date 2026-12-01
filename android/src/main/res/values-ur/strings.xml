@@ -59,6 +59,7 @@
     <string name="grid_search_videos_hint">ویڈیوز تلاش کریں…</string>
     <string name="grid_selected_count">%1$d selected</string>
     <string name="grid_clear_selection">انتخاب صاف کریں</string>
+    <string name="grid_select_all">سب منتخب کریں</string>
     <string name="grid_open_library_panel">لائبریری پینل کھولیں</string>
     <string name="grid_search">تلاش کریں</string>
     <string name="grid_sort">ترتیب</string>
@@ -82,11 +83,15 @@
     <string name="grid_all_videos">All Videos</string>
     <string name="grid_locations">مقامات</string>
     <string name="grid_keywords">کلیدی الفاظ</string>
+    <string name="grid_keyword_actions">کلیدی لفظ کی کارروائیاں</string>
+    <string name="grid_delete_keyword">کلیدی لفظ حذف کریں</string>
+    <string name="grid_delete_keyword_title">کلیدی لفظ حذف کریں؟</string>
+    <string name="grid_delete">حذف کریں</string>
     <string name="grid_collections">مجموعے</string>
     <string name="grid_no_videos">کوئی ویڈیو نہیں</string>
     <string name="grid_processing">پراسیسنگ جاری ہے…</string>
     <string name="grid_percent">%1$d%%</string>
-    <string name="grid_no_videos_match_search">No videos match \&quot;%1$s\&quot;</string>
+    <string name="grid_no_videos_match_search">No videos match \"%1$s\"</string>
     <string name="grid_no_videos_with_keyword">اس کلیدی لفظ کے ساتھ کوئی ویڈیو نہیں</string>
     <string name="grid_collection_empty">یہ کلیکشن خالی ہے</string>
     <string name="grid_smart_collection_empty">اس سمارٹ مجموعے سے کوئی ویڈیو مطابقت نہیں رکھتی</string>
@@ -99,6 +104,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d videos</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" کو %2$d ویڈیو سے ہٹا دیا جائے گا۔ اسے واپس نہیں کیا جا سکتا۔</item>
+        <item quantity="other">\"%1$s\" کو %2$d ویڈیوز سے ہٹا دیا جائے گا۔ اسے واپس نہیں کیا جا سکتا۔</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -129,7 +138,7 @@
     <string name="local_not_connected_hint">منسلک نہیں — اپ لوڈ کرنے کے لیے ReelVault سرور سے منسلک ہوں</string>
     <string name="local_uploaded">اپ لوڈ ہو گیا</string>
     <string name="local_video_access_denied">ویڈیو تک رسائی سے انکار</string>
-    <string name="local_permission_hint">Grant \&quot;Videos\&quot; permission in Settings → Apps → ReelVault → Permissions to browse local videos.</string>
+    <string name="local_permission_hint">Grant \"Videos\" permission in Settings → Apps → ReelVault → Permissions to browse local videos.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">Uploaded %1$d video</item>
         <item quantity="other">Uploaded %1$d videos</item>
@@ -455,6 +464,8 @@
     <string name="err_remove_from_collection_detail">مجموعہ سے حذف کرنے میں ناکامی: %1$s</string>
     <string name="err_apply_keyword">Failed to create/apply keyword \'%1$s\'</string>
     <string name="err_apply_keyword_detail">Apply keyword failed: %1$s</string>
+    <string name="err_delete_keyword">کلیدی لفظ حذف کرنے میں ناکامی</string>
+    <string name="err_delete_keyword_detail">کلیدی لفظ حذف کرنا ناکام ہوا: %1$s</string>
     <string name="err_load_grid_settings">کارڈ اعداد و شمار کنفیگریشن لوڈ کرنے میں ناکامی: %1$s</string>
     <string name="err_save_grid_settings">کارڈ اعداد و شمار کنفیگریشن محفوظ کرنے میں ناکامی: %1$s</string>
     <string name="scan_target_default">لائبریری</string>
@@ -522,7 +533,7 @@
     <!-- ── Offline library ────────────────────────────────────────────── -->
     <string name="offline_title">ڈاؤن لوڈ ہو گیا</string>
     <string name="offline_empty_title">کوئی ڈاؤن لوڈ نہیں</string>
-    <string name="offline_empty_desc">While connected to a server, choose &quot;Download for Offline&quot; on a video to watch it here without a connection.</string>
+    <string name="offline_empty_desc">While connected to a server, choose \"Download for Offline\" on a video to watch it here without a connection.</string>
     <string name="offline_section_title">آف لائن</string>
     <string name="offline_available_offline">Available offline</string>
     <string name="offline_downloading">ڈاؤن لوڈ ہو رہا ہے…</string>
@@ -532,7 +543,7 @@
     <string name="offline_quality_720p">720p (smaller)</string>
     <string name="offline_remove_download">ڈاؤن لوڈ ہٹائیں</string>
     <string name="offline_remove_title">ڈاؤن لوڈ ہٹائیں؟</string>
-    <string name="offline_remove_body">&quot;%1$s&quot; will be deleted from this device.</string>
+    <string name="offline_remove_body">\"%1$s\" will be deleted from this device.</string>
     <string name="offline_remove_confirm">ہٹائیں</string>
     <string name="offline_file_missing">یہ ڈاؤن لوڈ آلے پر موجود نہیں۔</string>
     <string name="offline_downloaded_quality">اس نام سے ڈاؤن لوڈ ہوا</string>

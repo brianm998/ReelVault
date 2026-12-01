@@ -73,6 +73,11 @@ count = 3
 [resource.test-suite]
 count = 2
 
+# One Gradle suite at a time: kotlin-build and kotlin-test run in the same task worktree and both
+# write shared/build, so overlapping runs fail with "Unable to delete directory" (task 1452).
+[resource.gradle]
+count = 1
+
 # ---------------------------------------------------------------------------------------------
 # Suites
 # ---------------------------------------------------------------------------------------------
@@ -132,14 +137,14 @@ uses = { compile = 1 }
 # Android SDK, so both Kotlin suites say `remote = false` and run there. The preflight reports a
 # host without an SDK as ANDROID-SDK-MISSING. This compiles and runs
 # :android:lintDebug, the same lint android-ci.yml runs; unit tests are kotlin-test. Lint errors
-# fail the suite, lint warnings (including MissingTranslation, decision 1418) do not.
+# fail the suite (including MissingTranslation, decision 1436), lint warnings do not.
 [suite.kotlin-build]
 command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin :android:lintDebug --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
 parser = "regex"
 pass_regex = "^KOTLIN-BUILD-OK$"
 fail_regex = "^ANDROID-SDK-MISSING|FAILURE: Build failed|^e: "
 level = "t1"
-uses = { compile = 1 }
+uses = { compile = 1, gradle = 1 }
 remote = false
 
 # JUnit 4 unit tests in shared/ (smart-collection JSON, metadata-filter encoding, client filter
@@ -151,7 +156,7 @@ pass_regex = '^(.+) > (.+) PASSED$'
 fail_regex = '^(.+) > (.+) FAILED$|FAILURE: Build failed|^e: '
 min_tests = 94 # shared 54 + kotlin-desktop 32 + android 8 (hand-counted 2026-11-22; shared alone measured 54 on 2026-11-14)
 level = "t1"
-uses = { compile = 1 }
+uses = { compile = 1, gradle = 1 }
 remote = false
 
 # ---------------------------------------------------------------------------------------------

@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- app_name intentionally omitted — falls back to the default "ReelVault" -->
+    <string name="app_name">ReelVault</string>
 
     <!-- ── Common ───────────────────────────────────────────────────────── -->
     <string name="common_back">Terug</string>
+    <string name="nav_history_back">Terug</string>
+    <string name="nav_history_forward">Vooruit</string>
     <string name="common_cancel">Annuleren</string>
     <string name="common_save">Opslaan</string>
     <string name="common_done">Gereed</string>
@@ -58,6 +60,7 @@
     <string name="grid_search_videos_hint">Video\'s zoeken…</string>
     <string name="grid_selected_count">%1$d geselecteerd</string>
     <string name="grid_clear_selection">Selectie wissen</string>
+    <string name="grid_select_all">Alles selecteren</string>
     <string name="grid_open_library_panel">Bibliotheekpaneel openen</string>
     <string name="grid_search">Zoeken</string>
     <string name="grid_sort">Sorteren</string>
@@ -79,6 +82,10 @@
     <string name="grid_all_videos">Alle video\'s</string>
     <string name="grid_locations">Locaties</string>
     <string name="grid_keywords">Trefwoorden</string>
+    <string name="grid_keyword_actions">Trefwoordacties</string>
+    <string name="grid_delete_keyword">Trefwoord verwijderen</string>
+    <string name="grid_delete_keyword_title">Trefwoord verwijderen?</string>
+    <string name="grid_delete">Verwijderen</string>
     <string name="grid_collections">Verzamelingen</string>
     <string name="grid_no_videos">Geen video\'s</string>
     <string name="grid_processing">Verwerken…</string>
@@ -95,6 +102,10 @@
     <plurals name="grid_video_count">
         <item quantity="one">%1$d video</item>
         <item quantity="other">%1$d video\'s</item>
+    </plurals>
+    <plurals name="grid_delete_keyword_message">
+        <item quantity="one">\"%1$s\" wordt van %2$d video verwijderd. Dit kan niet ongedaan worden gemaakt.</item>
+        <item quantity="other">\"%1$s\" wordt van %2$d video\'s verwijderd. Dit kan niet ongedaan worden gemaakt.</item>
     </plurals>
     <plurals name="grid_location_video_count">
         <item quantity="one">%1$d video</item>
@@ -123,7 +134,7 @@
     <string name="local_not_connected_hint">Niet verbonden — maak verbinding met een ReelVault-server om te uploaden</string>
     <string name="local_uploaded">Geüpload</string>
     <string name="local_video_access_denied">Toegang tot video\'s geweigerd</string>
-    <string name="local_permission_hint">Verleen de machtiging "Video\'s" via Instellingen → Apps → ReelVault → Machtigingen om lokale video\'s te bekijken.</string>
+    <string name="local_permission_hint">Verleen de machtiging \"Video\'s\" via Instellingen → Apps → ReelVault → Machtigingen om lokale video\'s te bekijken.</string>
     <plurals name="local_uploaded_count">
         <item quantity="one">%1$d video geüpload</item>
         <item quantity="other">%1$d video\'s geüpload</item>
@@ -198,8 +209,18 @@
     <string name="detail_field_bitrate">Bitsnelheid</string>
     <string name="detail_field_frames">Frames</string>
     <string name="detail_field_hdr">HDR</string>
+    <string name="detail_field_spatial">Ruimtelijke video</string>
+    <string name="detail_field_360">360°-video</string>
+    <string name="detail_field_gps_track">GPS-track</string>
     <string name="detail_value_yes">Ja</string>
     <string name="detail_field_color_space">Kleurruimte</string>
+    <string name="detail_field_dynamic_range">Dynamisch bereik</string>
+    <string name="detail_field_capture_rate">Opnamesnelheid</string>
+    <string name="detail_field_timecode">Timecode</string>
+    <string name="detail_field_bit_depth">Bitdiepte</string>
+    <string name="detail_field_audio_bit_depth">Bitdiepte audio</string>
+    <string name="detail_field_audio_language">Audiotaal</string>
+    <string name="detail_field_audio_tracks">Audiotracks</string>
     <string name="detail_field_resolution_status">Resolutiestatus</string>
     <string name="detail_value_full_resolution">Volledige resolutie</string>
     <string name="detail_value_not_full_resolution">Niet volledige resolutie</string>
@@ -412,6 +433,8 @@
     <!-- ── Errors ─────────────────────────────────────────────────────────── -->
     <string name="err_apply_keyword">Aanmaken/toepassen van trefwoord \'%1$s\' mislukt</string>
     <string name="err_apply_keyword_detail">Trefwoord toepassen mislukt: %1$s</string>
+    <string name="err_delete_keyword">Trefwoord verwijderen mislukt</string>
+    <string name="err_delete_keyword_detail">Verwijderen van trefwoord mislukt: %1$s</string>
     <string name="err_load_grid_settings">Laden van kaartstatistieken-configuratie mislukt: %1$s</string>
     <string name="err_save_grid_settings">Opslaan van kaartstatistieken-configuratie mislukt: %1$s</string>
 
@@ -472,16 +495,35 @@
     <!-- ── Offline downloads ──────────────────────────────────────────────── -->
     <string name="offline_available_offline">Offline beschikbaar</string>
     <string name="offline_browse_downloads">Downloads bladeren</string>
+    <string name="local_starting">Bibliotheek op apparaat starten…</string>
+    <string name="local_start_failed">Kan de bibliotheek op het apparaat niet starten.</string>
+    <string name="local_permission_needed">ReelVault heeft toegang tot uw video\'s nodig om een bibliotheek op het apparaat te maken.</string>
+    <string name="local_importing_banner">Lokale video\'s importeren — houd ReelVault geopend</string>
+    <string name="local_open_library">Bibliotheek op apparaat openen</string>
+    <string name="local_this_device">Op dit apparaat</string>
+    <string name="grid_server_library">Server</string>
+    <string name="upload_action">Uploaden naar server</string>
+    <string name="upload_title">Uploaden naar %1$s</string>
+    <string name="upload_preparing">Voorbereiden…</string>
+    <string name="upload_uploading">Uploaden…</string>
+    <string name="upload_done">Geüpload</string>
+    <string name="upload_failed">Mislukt</string>
+    <string name="upload_skipped">%1$d overgeslagen (geen bestanden op het apparaat)</string>
+    <string name="upload_close">Sluiten</string>
+    <string name="offline_server_unreachable_title">Server onbereikbaar</string>
+    <string name="offline_server_unreachable_message">De ReelVault-server is niet meer bereikbaar. U kunt uw gedownloade video\'s offline bekijken.</string>
+    <string name="offline_go_offline">Offline gaan</string>
+    <string name="offline_keep_waiting">Blijven wachten</string>
     <string name="offline_download_button">Downloaden voor offline gebruik</string>
     <string name="offline_downloaded_quality">Gedownload als</string>
     <string name="offline_downloading">Downloaden…</string>
-    <string name="offline_empty_desc">Kies "Downloaden voor offline gebruik" op een video terwijl u verbonden bent met een server, om deze hier te bekijken zonder verbinding.</string>
+    <string name="offline_empty_desc">Kies \"Downloaden voor offline gebruik\" op een video terwijl u verbonden bent met een server, om deze hier te bekijken zonder verbinding.</string>
     <string name="offline_empty_title">Geen downloads</string>
     <string name="offline_file_missing">Deze download ontbreekt op het apparaat.</string>
     <string name="offline_quality_720p">720p (kleiner)</string>
     <string name="offline_quality_original">Origineel</string>
     <string name="offline_quality_title">Downloadkwaliteit</string>
-    <string name="offline_remove_body">"%1$s" wordt van dit apparaat verwijderd.</string>
+    <string name="offline_remove_body">\"%1$s\" wordt van dit apparaat verwijderd.</string>
     <string name="offline_remove_confirm">Verwijderen</string>
     <string name="offline_remove_download">Download verwijderen</string>
     <string name="offline_remove_title">Download verwijderen?</string>
