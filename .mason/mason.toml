@@ -133,16 +133,19 @@ uses = { compile = 1 }
 
 # shared/ targets Java 17, kotlin-desktop/ Java 21. Every node that runs this suite needs JAVA_HOME
 # and an Android SDK (ANDROID_HOME) in its environment. masond's launchd plist
-# (com.brianm998.mason.plist) supplies them on Garth only; other nodes must set their own. The
-# preflight reports a node without an SDK as ANDROID-SDK-MISSING. This only compiles; unit tests
-# are kotlin-test.
+# (com.brianm998.mason.plist) supplies them on Garth only, and MASON does not check a node for an
+# Android SDK, so both Kotlin suites say `remote = false` and run there. The preflight reports a
+# host without an SDK as ANDROID-SDK-MISSING. This compiles and runs
+# :android:lintDebug, the same lint android-ci.yml runs; unit tests are kotlin-test. Lint errors
+# fail the suite (including MissingTranslation, decision 1436), lint warnings do not.
 [suite.kotlin-build]
-command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
+command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:compileKotlin :kotlin-desktop:compileKotlin :android:compileDebugKotlin :android:lintDebug --no-daemon 2>&1 && echo KOTLIN-BUILD-OK"
 parser = "regex"
 pass_regex = "^KOTLIN-BUILD-OK$"
 fail_regex = "^ANDROID-SDK-MISSING|FAILURE: Build failed|^e: "
 level = "t1"
 uses = { compile = 1, gradle = 1 }
+remote = false
 
 # JUnit 4 unit tests in shared/ (smart-collection JSON, metadata-filter encoding, client filter
 # match, sync tag rewrite). The task always re-runs so every test prints its PASSED line.
@@ -154,6 +157,7 @@ fail_regex = '^(.+) > (.+) FAILED$|FAILURE: Build failed|^e: '
 min_tests = 94 # shared 54 + kotlin-desktop 32 + android 8 (hand-counted 2026-11-22; shared alone measured 54 on 2026-11-14)
 level = "t1"
 uses = { compile = 1, gradle = 1 }
+remote = false
 
 # ---------------------------------------------------------------------------------------------
 # Impact map. Entries are unioned; an unmapped path selects every suite. diff-check runs always.
