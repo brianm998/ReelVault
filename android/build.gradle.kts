@@ -2,7 +2,7 @@
 // Copyright (C) 2026 ReelVault Contributors
 
 plugins {
-    id("com.android.application") version "8.5.2"
+    id("com.android.application") version "8.9.1"
     kotlin("android") version "1.9.22"
 }
 
@@ -15,7 +15,7 @@ androidComponents {
 
 android {
     namespace = "com.reelvault.android"
-    compileSdk = 35
+    compileSdk = 36
 
     // Lint only this module, not :shared (a plain kotlin("jvm") module). This
     // does not cover "Could not find jar for project :shared" in lint model
@@ -38,7 +38,7 @@ android {
         versionName = versionString
 
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
