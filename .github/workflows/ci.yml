@@ -14,6 +14,14 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # ── Version files must agree (see scripts/bump-version.sh) ───────────────
+  version-sync:
+    name: Version files agree
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/check-version-sync.sh
+
   # ── Rust core: check + clippy + test ─────────────────────────────────────
   core:
     name: Core / ${{ matrix.os }}

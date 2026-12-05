@@ -9,6 +9,8 @@
 # Updates in one shot:
 #   VERSION                        — root source of truth
 #   core/Cargo.toml                — Rust crate version
+#   core/Cargo.lock                — reelvault-core entry (needed for --locked)
+#   macos/ReelVault/Utilities/AppVersion.swift — current version
 #   macos/ReelVault/Info.plist     — CFBundleShortVersionString
 #   ios/project.yml                — MARKETING_VERSION
 #
@@ -63,13 +65,26 @@ perl -i -pe \
 perl -i -pe "s|MARKETING_VERSION: \"[^\"]+\"|MARKETING_VERSION: \"$NEW_VERSION\"|" \
     "$ROOT/ios/project.yml"
 
+# 5. core/Cargo.lock — the reelvault-core entry's own version, so that
+#    `cargo ... --locked` in CI still passes. Done in place (no network,
+#    no dependency resolution): only the line after `name = "reelvault-core"`.
+perl -i -pe \
+    'our $a; if($a){s|^version = "[^"]+"|version = "'"$NEW_VERSION"'"|;$a=0}$a=1 if /^name = "reelvault-core"$/' \
+    "$ROOT/core/Cargo.lock"
+
+# 6. macOS AppVersion.swift — `current`.
+perl -i -pe "s|(static let current\\s*= )\"[^\"]+\"|\$1\"$NEW_VERSION\"|" \
+    "$ROOT/macos/ReelVault/Utilities/AppVersion.swift"
+
 echo "Bumped to $NEW_VERSION — updated:"
 echo "  VERSION"
 echo "  core/Cargo.toml"
+echo "  core/Cargo.lock"
 echo "  macos/ReelVault/Info.plist"
+echo "  macos/ReelVault/Utilities/AppVersion.swift"
 echo "  ios/project.yml"
 echo ""
 echo "Next: commit all changed files, then tag and push:"
-echo "  git add VERSION core/Cargo.toml macos/ReelVault/Info.plist ios/project.yml"
+echo "  git add VERSION core/Cargo.toml core/Cargo.lock macos/ReelVault/Info.plist macos/ReelVault/Utilities/AppVersion.swift ios/project.yml"
 echo "  git commit -m \"chore: bump version to $NEW_VERSION\""
 echo "  git tag v$NEW_VERSION && git push --tags"
