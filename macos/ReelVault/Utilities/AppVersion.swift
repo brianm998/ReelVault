@@ -2,11 +2,12 @@
 // Copyright (C) 2026 ReelVault Contributors
 
 // Single source of truth: root VERSION file at the repository root.
-// When bumping the version, update VERSION, this file, and
-// CFBundleShortVersionString in Info.plist together.
+// scripts/bump-version.sh rewrites `current` below along with VERSION,
+// core/Cargo.toml, core/Cargo.lock, Info.plist and ios/project.yml;
+// CI fails when they disagree.
 
 enum AppVersion {
-    static let current      = "0.1.0"
-    static let githubOwner  = "reelvault"
-    static let githubRepo   = "reelvault"
+    static let current      = "0.3.13"
+    static let githubOwner  = "brianm998"
+    static let githubRepo   = "ReelVault"
 }
