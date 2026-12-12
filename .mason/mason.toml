@@ -146,6 +146,9 @@ fail_regex = "^ANDROID-SDK-MISSING|FAILURE: Build failed|^e: "
 level = "t1"
 uses = { compile = 1, gradle = 1 }
 remote = false
+# The node clears its environment for a job and passes ANDROID_HOME only to a suite that
+# names it; marmot's node sets it to a copy of the SDK its user can read.
+needs = ["env:ANDROID_HOME"]
 
 # JUnit 4 unit tests in shared/ (smart-collection JSON, metadata-filter encoding, client filter
 # match, sync tag rewrite). The task always re-runs so every test prints its PASSED line.
@@ -158,6 +161,9 @@ min_tests = 94 # shared 54 + kotlin-desktop 32 + android 8 (hand-counted 2026-11
 level = "t1"
 uses = { compile = 1, gradle = 1 }
 remote = false
+# The node clears its environment for a job and passes ANDROID_HOME only to a suite that
+# names it; marmot's node sets it to a copy of the SDK its user can read.
+needs = ["env:ANDROID_HOME"]
 
 # ---------------------------------------------------------------------------------------------
 # Impact map. Entries are unioned; an unmapped path selects every suite. diff-check runs always.
