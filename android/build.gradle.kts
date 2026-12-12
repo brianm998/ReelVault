@@ -34,7 +34,9 @@ android {
             (parts.getOrNull(1)?.toIntOrNull() ?: 0) * 100 +
             (parts.getOrNull(2)?.toIntOrNull() ?: 0)
 
-        this.versionCode = versionCode.coerceAtLeast(1)
+        // REELVAULT_BUILD_NUMBER is the single build number shared by TestFlight and Play.
+        val buildNumber = System.getenv("REELVAULT_BUILD_NUMBER")?.trim()?.toIntOrNull()
+        this.versionCode = buildNumber ?: versionCode.coerceAtLeast(1)
         versionName = versionString
 
         minSdk = 26
