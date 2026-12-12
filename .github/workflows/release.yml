@@ -1,60 +1,78 @@
 name: Release
 
-# Triggered by a `v*` tag push (e.g. `git tag v0.2.0 && git push --tags`).
-# Can also be run manually via Actions → "Run workflow" to test the pipeline
-# without creating a tag — the release-publish job is skipped in that case.
+# Triggered by a `v{version}-{build}` tag push, which MASON makes after creating
+# the draft release `{version} (build {build})`. This workflow only uploads into
+# that draft; it never creates a release or writes its notes. A manual dispatch
+# with dry_run=true builds everything and uploads nothing.
 
 on:
   push:
-    tags: ['v*', 'release/*']
+    tags: ['v*']
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version number (e.g. 0.1.0). Defaults to value in Cargo.toml.'
+        description: 'Version (X.Y.Z). Defaults to VERSION.'
         required: false
+      build:
+        description: 'Build number (the tag is v{version}-{build})'
+        required: true
+      dry_run:
+        description: 'Build and test everything, upload nothing'
+        type: boolean
+        default: true
 
 permissions:
-  contents: write   # needed by the release-publish job
+  contents: write   # needed by the release-publish job (uploads into the draft)
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # ── Gate: the full CI suite must pass before anything is built/published ──
-  ci:
-    name: CI
-    uses: ./.github/workflows/ci.yml
-
-  # ── Resolve the release version once; all other jobs read it ──────────────
+  # ── First job: secrets present, version/build/tag resolved ────────────────
   version:
-    name: Resolve version
-    needs: ci
+    name: Check secrets, resolve version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
+      build: ${{ steps.ver.outputs.build }}
       tag: ${{ steps.ver.outputs.tag }}
+      dry_run: ${{ steps.ver.outputs.dry_run }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          APPLE_CERTIFICATE_P12_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: bash scripts/ci/check-secrets.sh APPLE_CERTIFICATE_P12_BASE64 APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_TEAM_ID APPLE_API_KEY_P8_BASE64 APPLE_API_KEY_ID APPLE_API_ISSUER_ID
       - id: ver
         shell: bash
-        run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            V="${GITHUB_REF_NAME#v}"
-          elif [[ "$GITHUB_REF" == refs/tags/release/* ]]; then
-            V="${GITHUB_REF_NAME#release/}"
-          elif [[ -n "${{ inputs.version }}" ]]; then
-            V="${{ inputs.version }}"
-          else
-            V="$(cat VERSION)"
-          fi
-          echo "version=$V"  >> "$GITHUB_OUTPUT"
-          echo "tag=v$V"     >> "$GITHUB_OUTPUT"
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: bash scripts/ci/resolve-release.sh
+
+  # ── Gate: the full CI suite must pass before anything is built/published ──
+  ci:
+    name: CI
+    needs: version
+    uses: ./.github/workflows/ci.yml
 
   # ── Build the Rust core daemon for every target platform ──────────────────
   core:
     name: Core / ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    needs: version
+    needs: [version, ci]
+    env:
+      REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
     strategy:
       fail-fast: false
       matrix:
@@ -116,6 +134,7 @@ jobs:
             -T /usr/bin/security
           security set-key-partition-list \
             -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" "$KC"
+          # shellcheck disable=SC2046
           security list-keychains -d user -s "$KC" \
             $(security list-keychains -d user | tr -d '"')
           security find-identity -v "$KC"
@@ -135,6 +154,7 @@ jobs:
             | grep "Developer ID Application:.*${TEAM}" | head -1 \
             | sed 's/.*"\(.*\)".*/\1/')
           rm -f "$P12"
+          # shellcheck disable=SC2129
           echo "has_cert=true"       >> "$GITHUB_OUTPUT"
           echo "sign_pkg=${SIGN_PKG}" >> "$GITHUB_OUTPUT"
           echo "sign_app=${SIGN_APP}" >> "$GITHUB_OUTPUT"
@@ -173,6 +193,7 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
         run: |
+          # shellcheck disable=SC2012
           PKG_PATH="$(ls dist/core/*.pkg | head -1)"
           [[ -z "$PKG_PATH" ]] && { echo "::error::No .pkg found in dist/core/"; exit 1; }
 
@@ -249,7 +270,9 @@ jobs:
   kotlin-desktop:
     name: Kotlin Desktop / ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
-    needs: [version, core]
+    needs: [version, ci, core]
+    env:
+      REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
     strategy:
       fail-fast: false
       matrix:
@@ -322,6 +345,7 @@ jobs:
             -T /usr/bin/security
           security set-key-partition-list \
             -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" "$KC"
+          # shellcheck disable=SC2046
           security list-keychains -d user -s "$KC" \
             $(security list-keychains -d user | tr -d '"')
           security find-identity -v "$KC"
@@ -396,7 +420,9 @@ jobs:
   app-macos:
     name: macOS App (Swift)
     runs-on: macos-latest
-    needs: [version, core]
+    needs: [version, ci, core]
+    env:
+      REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
 
     steps:
       - uses: actions/checkout@v4
@@ -415,6 +441,7 @@ jobs:
       - name: Extract core binary
         shell: bash
         run: |
+          # shellcheck disable=SC2035
           cd core-dist && tar xzf *.tar.gz && cd ..
           DAEMON=$(find core-dist -name "reelvault-core" -type f | head -1)
           echo "DAEMON_BIN=${DAEMON}" >> "$GITHUB_ENV"
@@ -447,6 +474,7 @@ jobs:
             -T /usr/bin/security
           security set-key-partition-list \
             -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" "$KC"
+          # shellcheck disable=SC2046
           security list-keychains -d user -s "$KC" \
             $(security list-keychains -d user | tr -d '"')
           security find-identity -v "$KC"
@@ -503,18 +531,20 @@ jobs:
           path: dist/macos/*.pkg
           if-no-files-found: error
 
-  # ── Publish draft GitHub Release with all artifacts ───────────────────────
+  # ── Upload artifacts into MASON's draft release ───────────────────────
   # Skipped on workflow_dispatch (no tag) so you can test the build pipeline
   # without accidentally creating a half-baked release.
   release-publish:
-    name: Publish Release
+    name: Upload to draft release
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/release/')
+    if: needs.version.outputs.dry_run != 'true'
     needs: [version, core, kotlin-desktop, app-macos]
     permissions:
       contents: write
 
     steps:
+      - uses: actions/checkout@v4
+
       # Download only distribution-ready installer artifacts.
       # Raw binary archives (core-*, used only for inter-job handoff) are excluded.
       - uses: actions/download-artifact@v4
@@ -659,22 +689,13 @@ jobs:
       - name: List release artifacts
         run: find release-artifacts -type f | sort
 
-      - uses: softprops/action-gh-release@v2
-        with:
-          tag_name:               ${{ needs.version.outputs.tag }}
-          name:                   ReelVault ${{ needs.version.outputs.version }}
-          draft:                  true    # review before publishing
-          generate_release_notes: true
-          body: |
-            ## Download
-
-            **[→ Find the right package for your system](https://brianm998.github.io/ReelVault/)**
-
-            The download page auto-detects your OS and asks one question to point you to the correct installer.
-
-            ---
-
-            ## Privacy & Legal
-
-            - **[Privacy Policy](https://github.com/brianm998/ReelVault/blob/main/PRIVACY.md)** — What data ReelVault processes and your rights
-          files:                  release-artifacts/**/*
+      - name: Upload into the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          bash scripts/ci/upload-to-draft.sh
+          "${{ needs.version.outputs.tag }}"
+          "${{ needs.version.outputs.version }}"
+          release-artifacts
+          scripts/ci/expected-assets.txt

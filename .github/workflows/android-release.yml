@@ -1,16 +1,18 @@
 name: Android Release
 
 # Builds, signs, and uploads a release AAB to the Google Play *internal* testing
-# track, then attaches it as a GitHub release artifact. The internal track is
+# track, then attaches it to the draft GitHub release. The internal track is
 # the Play analog of TestFlight: testers get the build instantly with no review,
 # and you promote it to closed/open/production manually in the Play Console —
 # the same shape as the iOS pipeline (ios-testflight.yml), which uploads to
 # TestFlight for manual promotion to an App Store submission.
 #
 # Triggered by:
-#   • a shared version tag   (v0.2.0)        — releases every client at once
-#   • an Android-only tag    (android-v0.2.0) — ships just Android
-#   • manual run             (workflow_dispatch)
+#   • a version tag v{version}-{build}, made by MASON after it creates the draft
+#     release `{version} (build {build})`
+#   • manual run (workflow_dispatch) with version/build/dry_run; dry_run=true
+#     builds everything and uploads nothing (no Play, no draft)
+# The AAB is uploaded into MASON's draft release; no release is created here.
 #
 # Required secrets:
 #   KEYSTORE_BASE64            base64-encoded JKS/PKCS12 keystore file
@@ -27,25 +29,72 @@ name: Android Release
 #   2. Link the service account and grant it release permissions (above).
 
 on:
-  workflow_dispatch:
   push:
     tags:
       - 'v*'
-      - 'android-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (X.Y.Z). Defaults to VERSION.'
+        required: false
+      build:
+        description: 'Build number (the tag is v{version}-{build})'
+        required: true
+      dry_run:
+        description: 'Build and test everything, upload nothing'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write   # uploads the AAB into the draft release
 
 jobs:
+  # ── First job: secrets present, version/build/tag resolved ────────────────
+  version:
+    name: Check secrets, resolve version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      build: ${{ steps.ver.outputs.build }}
+      tag: ${{ steps.ver.outputs.tag }}
+      dry_run: ${{ steps.ver.outputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: bash scripts/ci/check-secrets.sh KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD PLAY_SERVICE_ACCOUNT_JSON
+      - id: ver
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: bash scripts/ci/resolve-release.sh
+
   ci:
     name: Rust core CI
+    needs: version
     uses: ./.github/workflows/ci.yml
 
   android-ci:
     name: Android CI
+    needs: version
     uses: ./.github/workflows/android-ci.yml
 
   release:
     name: Build & publish to Google Play
-    needs: [ci, android-ci]
+    needs: [version, ci, android-ci]
     runs-on: ubuntu-latest
+    env:
+      REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
 
     steps:
       - uses: actions/checkout@v4
@@ -128,6 +177,7 @@ jobs:
       #     stages the unstripped libs here per-ABI while the shipped .so are
       #     stripped, so the AAB stays lean (Android analog of iOS dSYMs).
       - name: Upload to Google Play (internal track)
+        if: needs.version.outputs.dry_run != 'true'
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
@@ -138,9 +188,27 @@ jobs:
           track: internal
           status: completed
 
-      - name: Upload AAB as GitHub release artifact
+      - name: Stage AAB under its release name
+        run: |
+          mkdir -p release-artifacts
+          cp android/build/outputs/bundle/release/*.aab \
+            "release-artifacts/ReelVault-${{ needs.version.outputs.version }}-Android.aab"
+
+      - name: Keep AAB as a run artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ReelVault-android-${{ github.ref_name }}-release.aab
-          path: android/build/outputs/bundle/release/*.aab
+          name: ReelVault-android-${{ needs.version.outputs.tag }}-release.aab
+          path: release-artifacts/*.aab
           if-no-files-found: error
+
+      - name: Upload AAB into the draft release
+        if: needs.version.outputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >
+          bash scripts/ci/upload-to-draft.sh
+          "${{ needs.version.outputs.tag }}"
+          "${{ needs.version.outputs.version }}"
+          release-artifacts
+          scripts/ci/expected-assets-android.txt

@@ -1,0 +1,8 @@
+ReelVault-{v}-Linux-arm64-Server.deb
+ReelVault-{v}-Linux-x64-Server.deb
+ReelVault-{v}-Linux.deb
+ReelVault-{v}-macOS-Desktop.pkg
+ReelVault-{v}-macOS-Server.pkg
+ReelVault-{v}-macOS.pkg
+ReelVault-{v}-Windows-Server.exe
+ReelVault-{v}-Windows.exe
