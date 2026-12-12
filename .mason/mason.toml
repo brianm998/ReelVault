@@ -152,11 +152,13 @@ needs = ["env:ANDROID_HOME"]
 
 # JUnit 4 unit tests in shared/ (smart-collection JSON, metadata-filter encoding, client filter
 # match, sync tag rewrite). The task always re-runs so every test prints its PASSED line.
+# Runs the same Android SDK preflight as kotlin-build: Gradle does not find the default SDK path
+# itself and fails with "SDK location not found" (task 2555, decision 2270).
 [suite.kotlin-test]
-command = "./gradlew :shared:test :kotlin-desktop:test :android:testDebugUnitTest --no-daemon 2>&1"
+command = "bash .mason/scripts/android-sdk-check.sh 2>&1 && ./gradlew :shared:test :kotlin-desktop:test :android:testDebugUnitTest --no-daemon 2>&1"
 parser = "regex"
 pass_regex = '^(.+) > (.+) PASSED$'
-fail_regex = '^(.+) > (.+) FAILED$|FAILURE: Build failed|^e: '
+fail_regex = '^ANDROID-SDK-MISSING|^(.+) > (.+) FAILED$|FAILURE: Build failed|^e: '
 min_tests = 94 # shared 54 + kotlin-desktop 32 + android 8 (hand-counted 2026-11-22; shared alone measured 54 on 2026-11-14)
 level = "t1"
 uses = { compile = 1, gradle = 1 }
