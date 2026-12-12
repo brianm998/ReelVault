@@ -31,7 +31,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.reelvault.ios
         MARKETING_VERSION: "0.3.13"
-        CURRENT_PROJECT_VERSION: "1"
+        CURRENT_PROJECT_VERSION: "1"  # TestFlight builds override: xcodebuild CURRENT_PROJECT_VERSION=$REELVAULT_BUILD_NUMBER
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: ReelVaultiOS/Info.plist
         # Bridge the embedded-core C ABI into Swift. The header is resolved from
