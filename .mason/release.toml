@@ -1,0 +1,96 @@
+# Release configuration for ReelVault (MASON docs/releases.md, "Release configuration").
+# One train: every build gets a GitHub draft (desktop + server packages + AAB), the iOS app
+# goes to TestFlight and Android to the Play internal track. Manual builds only for now.
+schema = 1
+
+[[train]]
+name = "reelvault"
+tag = "v{version}-{build}"
+legacy_tags = ["v{version}"]
+branch_model = "bump-commit"
+provider = "github-actions"
+
+secrets = [
+  { name = "APPLE_API_ISSUER_ID", scope = "repo" },
+  { name = "APPLE_API_KEY_ID", scope = "repo" },
+  { name = "APPLE_API_KEY_P8_BASE64", scope = "repo" },
+  { name = "APPLE_CERTIFICATE_P12_BASE64", scope = "repo" },
+  { name = "APPLE_CERTIFICATE_PASSWORD", scope = "repo" },
+  { name = "APPLE_TEAM_ID", scope = "repo" },
+  { name = "IOS_DIST_CERT_P12_BASE64", scope = "repo" },
+  { name = "IOS_DIST_CERT_PASSWORD", scope = "repo" },
+  { name = "IOS_PROVISION_PROFILE_BASE64", scope = "repo" },
+  { name = "KEYCHAIN_PASSWORD", scope = "repo" },
+  { name = "KEYSTORE_BASE64", scope = "repo" },
+  { name = "KEYSTORE_PASSWORD", scope = "repo" },
+  { name = "KEY_ALIAS", scope = "repo" },
+  { name = "KEY_PASSWORD", scope = "repo" },
+  { name = "PLAY_SERVICE_ACCOUNT_JSON", scope = "repo" },
+]
+
+[train.scope]
+paths = ["**"]
+exclude = [
+  ".mason/**",
+  "docs/**",
+  "**/*.md",
+  "**/test/**",
+  "**/tests/**",
+  "**/src/test/**",
+  "**/src/androidTest/**",
+]
+
+[train.version]
+scheme = "semver"
+files = [
+  { path = "VERSION", pattern = '^(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)$' },
+  { path = "core/Cargo.toml", pattern = '^version = "(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)"' },
+  { path = "macos/ReelVault/Utilities/AppVersion.swift", pattern = 'static let current\s*= "(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)"' },
+  { path = "macos/ReelVault/Info.plist", pattern = '^\s*<string>(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)</string>' },
+  { path = "ios/project.yml", pattern = 'MARKETING_VERSION: "(\d+\.\d+\.\d+(?:-[A-Za-z0-9.]+)?)"' },
+]
+
+[train.build]
+input = "build"
+# Play versionCode was MAJOR*10000+MINOR*100+PATCH (0.3.13 -> 313) before the shared build
+# number; start above that.
+floor = 313
+
+[train.github]
+workflows = [
+  { file = "release.yml", required = true },
+  { file = "ios-testflight.yml", required = true },
+  { file = "android-release.yml", required = true },
+]
+version = "version"
+build = "build"
+dry_run = "dry_run"
+
+[train.assets]
+patterns = [
+  "ReelVault-{version}-Linux-arm64-Server.deb",
+  "ReelVault-{version}-Linux-x64-Server.deb",
+  "ReelVault-{version}-Linux.deb",
+  "ReelVault-{version}-macOS-Desktop.pkg",
+  "ReelVault-{version}-macOS-Server.pkg",
+  "ReelVault-{version}-macOS.pkg",
+  "ReelVault-{version}-Windows-Server.exe",
+  "ReelVault-{version}-Windows.exe",
+  "ReelVault-{version}-Android.aab",
+]
+
+[train.notes]
+style = "changelog"
+
+[[train.destinations]]
+kind = "github-draft"
+
+[[train.destinations]]
+kind = "notarized"
+
+[[train.destinations]]
+kind = "testflight"
+
+[[train.destinations]]
+kind = "play"
+track = "internal"
