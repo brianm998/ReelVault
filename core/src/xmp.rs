@@ -94,6 +94,10 @@ pub struct XmpMetadata {
     /// Free-form keywords from `dc:subject` (a bag of strings).
     pub keywords: Vec<String>,
     pub headline: Option<String>,
+    /// Editorial reel identifier, from `xmpDM:tapeName`.
+    pub reel: Option<String>,
+    /// Editorial shot identifier, from `xmpDM:shotName`.
+    pub shot: Option<String>,
     /// Editorial scene identifier, from `xmpDM:scene`.
     pub scene: Option<String>,
     /// Editorial take identifier, from `xmpDM:takeNumber`.
@@ -120,6 +124,8 @@ impl XmpMetadata {
             && self.rights.is_none()
             && self.keywords.is_empty()
             && self.headline.is_none()
+            && self.reel.is_none()
+            && self.shot.is_none()
             && self.scene.is_none()
             && self.take.is_none()
     }
@@ -315,6 +321,8 @@ fn parse_xmp(xml: &str) -> XmpMetadata {
     if let Some(v) = scrape(xml, "Headline") {
         out.headline = Some(v);
     }
+    out.reel = scrape(xml, "tapeName").filter(|value| !value.trim().is_empty());
+    out.shot = scrape(xml, "shotName").filter(|value| !value.trim().is_empty());
     out.scene = scrape(xml, "scene").filter(|value| !value.trim().is_empty());
     out.take = scrape(xml, "takeNumber").filter(|value| !value.trim().is_empty());
 
@@ -582,7 +590,7 @@ mod tests {
     fn editorial_fields_require_exact_nonblank_values() {
         for packet in [
             r#"<rdf:Description xmpDM:sceneName="012A" xmpDM:take="01"
-                xmpDM:takeNumberSuffix="02" xmpDM:shotName="03" xmpDM:tapeName="A001"/>"#,
+                xmpDM:takeNumberSuffix="02"/>"#,
             r#"<rdf:Description xmpDM:scene=" "><xmpDM:takeNumber> </xmpDM:takeNumber></rdf:Description>"#,
             r#"<rdf:Description xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
                 xmlns:other="urn:other"
@@ -597,6 +605,53 @@ mod tests {
             assert_eq!(m.take, None);
             assert!(m.is_empty());
         }
+    }
+
+    #[test]
+    fn reel_and_shot_attributes() {
+        let m = parse_xmp(r#"<rdf:Description xmpDM:tapeName="A001" xmpDM:shotName='007B'/>"#);
+        assert_eq!(m.reel.as_deref(), Some("A001"));
+        assert_eq!(m.shot.as_deref(), Some("007B"));
+    }
+
+    #[test]
+    fn reel_and_shot_elements() {
+        let m = parse_xmp(
+            r#"<rdf:Description>
+                <xmpDM:tapeName> Été &amp; nuit </xmpDM:tapeName>
+                <xmpDM:shotName>007B pickup</xmpDM:shotName>
+            </rdf:Description>"#,
+        );
+        assert_eq!(m.reel.as_deref(), Some("Été & nuit"));
+        assert_eq!(m.shot.as_deref(), Some("007B pickup"));
+    }
+
+    #[test]
+    fn ignores_missing_blank_and_lookalike_reel_and_shot() {
+        for xml in [
+            r#"<rdf:Description/>"#,
+            r#"<rdf:Description xmpDM:tapeName=" "><xmpDM:shotName> </xmpDM:shotName></rdf:Description>"#,
+            r#"<rdf:Description xmpDM:tapeNameSuffix="A001" xmpDM:shotNameSuffix="007B"/>"#,
+            r#"<rdf:Description other:description="Note: xmpDM:tapeName='A001' xmpDM:shotName='007B'"/>"#,
+        ] {
+            let m = parse_xmp(xml);
+            assert_eq!(m.reel, None);
+            assert_eq!(m.shot, None);
+            assert!(m.is_empty());
+        }
+    }
+
+    #[test]
+    fn reel_or_shot_alone_makes_packet_nonempty() {
+        let reel = parse_xmp(r#"<rdf:Description xmpDM:tapeName="A001"/>"#);
+        assert_eq!(reel.reel.as_deref(), Some("A001"));
+        assert_eq!(reel.shot, None);
+        assert!(!reel.is_empty());
+
+        let shot = parse_xmp("<xmpDM:shotName>007B</xmpDM:shotName>");
+        assert_eq!(shot.reel, None);
+        assert_eq!(shot.shot.as_deref(), Some("007B"));
+        assert!(!shot.is_empty());
     }
 
     #[test]

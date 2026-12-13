@@ -205,7 +205,9 @@
     <string name="detail_section_audio">অডিও</string>
     <string name="detail_section_capture">ক্যাপচার</string>
     <string name="detail_section_production">প্রযোজনা</string>
+    <string name="detail_field_reel">রিল</string>
     <string name="detail_field_scene">দৃশ্য</string>
+    <string name="detail_field_shot">শট</string>
     <string name="detail_field_take">টেক</string>
     <string name="detail_field_nd_filter">ND ফিল্টার</string>
     <string name="detail_field_iris">আইরিস</string>

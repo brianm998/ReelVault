@@ -459,14 +459,21 @@ public struct VideoMetadata: Identifiable, Sendable {
 }
 
 public struct ProductionMetadata: Sendable {
+    public let reel: String?
     public let scene: String?
+    public let shot: String?
     public let take: String?
     public let ndFilter: String?
     public let irisLabel: String?
     public let lutName: String?
 
-    init(scene: String = "", take: String = "", ndFilter: String = "", irisFNumber: Double = 0, lutName: String = "") {
+    init(
+        reel: String = "", scene: String = "", shot: String = "", take: String = "",
+        ndFilter: String = "", irisFNumber: Double = 0, lutName: String = ""
+    ) {
+        self.reel = Self.nonblank(reel)
         self.scene = Self.nonblank(scene)
+        self.shot = Self.nonblank(shot)
         self.take = Self.nonblank(take)
         self.ndFilter = Self.nonblank(ndFilter)
         self.irisLabel = irisFNumber.isFinite && irisFNumber > 0
@@ -476,7 +483,8 @@ public struct ProductionMetadata: Sendable {
     }
 
     public var hasValues: Bool {
-        scene != nil || take != nil || ndFilter != nil || irisLabel != nil || lutName != nil
+        reel != nil || scene != nil || shot != nil || take != nil ||
+            ndFilter != nil || irisLabel != nil || lutName != nil
     }
 
     private static func nonblank(_ value: String) -> String? {

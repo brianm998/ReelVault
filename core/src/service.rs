@@ -481,7 +481,8 @@ impl ReelVaultService {
                     description, creator, rights, keywords, headline,
                     chapter_count, chapters_json, subtitle_tracks, dolby_vision_profile,
                     production_scene, production_take, nd_filter, iris_f_number, lut_name,
-                    spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order
+                    spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order,
+                    production_reel, production_shot
                  FROM metadata WHERE video_id = ?",
                 [video_id],
                 |row| {
@@ -544,6 +545,8 @@ impl ReelVaultService {
                         row.get::<_, Option<f64>>(55)?,
                         row.get::<_, Option<String>>(56)?,
                         row.get::<_, Option<String>>(57)?,
+                        row.get::<_, Option<String>>(58)?,
+                        row.get::<_, Option<String>>(59)?,
                     ))
                 },
             )
@@ -572,7 +575,8 @@ impl ReelVaultService {
              description, creator, rights, keywords, headline,
              chapter_count, chapters_json, subtitle_tracks, dolby_vision_profile,
              production_scene, production_take, nd_filter, iris_f_number, lut_name,
-             spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order) =
+             spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order,
+             production_reel, production_shot) =
             row.unwrap_or((0, None, None, 0, 0, 0.0, 0, None, false, 0, 0, None, None, None, None, None, None,
                            None, None, None, None, None, None, None,
                            None, None, None, None, None,
@@ -580,7 +584,8 @@ impl ReelVaultService {
                            None, None, None, None, None, None, None, None, None,
                            None, None, None, None,
                            None, None, None, None, None,
-                           None, None, None, None, None));
+                           None, None, None, None, None,
+                           None, None));
 
         let camera_model_str = camera_model.unwrap_or_default();
         // Resolve marketing name with the user's custom overrides
@@ -658,6 +663,8 @@ impl ReelVaultService {
             dolby_vision_profile: dolby_vision_profile.unwrap_or(-1),
             production_scene: production_scene.unwrap_or_default(),
             production_take: production_take.unwrap_or_default(),
+            production_reel: production_reel.unwrap_or_default(),
+            production_shot: production_shot.unwrap_or_default(),
             nd_filter: nd_filter.unwrap_or_default(),
             iris_f_number: iris_f_number.unwrap_or(0.0),
             lut_name: lut_name.unwrap_or_default(),

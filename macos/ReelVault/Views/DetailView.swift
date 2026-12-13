@@ -339,8 +339,14 @@ struct DetailView: View {
                     title: ResourceBundle.localizedString("Production"),
                     expanded: $productionExpanded
                 ) {
+                    if let value = production.reel {
+                        MetadataItemView(label: ResourceBundle.localizedString("Reel"), value: value)
+                    }
                     if let value = production.scene {
                         MetadataItemView(label: ResourceBundle.localizedString("Scene"), value: value)
+                    }
+                    if let value = production.shot {
+                        MetadataItemView(label: ResourceBundle.localizedString("Shot"), value: value)
                     }
                     if let value = production.take {
                         MetadataItemView(label: ResourceBundle.localizedString("Take"), value: value)

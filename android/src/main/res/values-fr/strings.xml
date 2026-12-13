@@ -197,7 +197,9 @@
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Prise de vue</string>
     <string name="detail_section_production">Production</string>
+    <string name="detail_field_reel">Bobine</string>
     <string name="detail_field_scene">Scène</string>
+    <string name="detail_field_shot">Plan</string>
     <string name="detail_field_take">Prise</string>
     <string name="detail_field_nd_filter">Filtre ND</string>
     <string name="detail_field_iris">Diaphragme</string>
