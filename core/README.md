@@ -6,8 +6,37 @@ scan/indexing, search, and filter aggregation. Both clients (Kotlin Compose,
 SwiftUI) talk to it over gRPC on loopback.
 
 For the overall project, run instructions, and CLI flags, see the
-[top-level README](../README.md). This file documents the parts of the core
-that behave **differently per platform** — chiefly ProRes RAW thumbnails.
+[top-level README](../README.md).
+
+## CLI JSON output
+
+Use the global `--json` flag with `list`, `meta`, `search`, or `stats`
+to write one JSON document to stdout. Diagnostics go to stderr. Other
+subcommands ignore the flag. The flag can go before or after the subcommand.
+
+```sh
+reelvault-cli --db-path catalog.db list --limit 10 --json
+reelvault-cli --db-path catalog.db --json search 'interview'
+reelvault-cli --db-path catalog.db meta VIDEO_ID --json
+reelvault-cli --db-path catalog.db stats --json
+```
+
+- `list` returns an array of objects with `id`, `filename`, `file_size_bytes`,
+  and `indexed_at` (Unix milliseconds). The usual limit and offset apply.
+- `search` returns an array of objects with `id`, `filename`, and `path`.
+  Both array commands return full IDs and use `[]` when no rows match.
+- `meta` returns an object with `id`, `filename`, `path`, `file_size_bytes`,
+  `hash`, `is_online` (boolean), `indexed_at` (Unix milliseconds), `tags`
+  (an array of names), and every column of the metadata row at the same level.
+  Absent values are `null`, including all metadata columns when the video has
+  no metadata row. Metadata text stays a string, including text containing
+  JSON, and BLOBs are arrays of bytes. An unknown ID exits nonzero and writes
+  an object such as `{"error":"Video not found: VIDEO_ID"}`.
+- `stats` returns `total_videos`, `total_tags`, `total_collections`,
+  `library_locations`, `library_size_bytes`, `codec_distribution`, and
+  `resolution_distribution`. Distributions map a codec or a width-by-height
+  label such as `1920x1080` to a count. Resolutions require both dimensions
+  and are limited to the ten widest groups. Empty distributions are `{}`.
 
 ## Building
 
