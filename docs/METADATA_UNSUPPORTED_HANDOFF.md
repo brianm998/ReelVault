@@ -31,7 +31,7 @@ This handoff covers implementing the 13 unsupported metadata types listed in `do
 Every field follows the same 6-step path:
 
 1. **Rust extraction** — a new or modified module in `core/src/` reads the data from the file.
-2. **DB column** — `ALTER TABLE metadata ADD COLUMN …` is appended to the migration list in `core/src/db.rs` (around line 400). The guard key is `"metadata.<column_name>"`. Never change `schema.sql` — the live schema is built from the migration list.
+2. **DB column** — Add `ALTER TABLE metadata ADD COLUMN …` in a new `if current < N` step in `Database::initialize_conn` in `core/src/db.rs`. Bump `SCHEMA_VERSION` to `N` so both existing and fresh catalogs run the step. Keep the v1 migration list and `schema.sql` frozen.
 3. **Rust `store_metadata`** — `core/src/metadata.rs` `store_metadata()` populates the new column in the `INSERT … ON CONFLICT DO UPDATE` statement (around line 416–474).
 4. **Proto** — `core/proto/reelvault.proto` adds a field to `VideoSummary` (list-level, for filtering/sorting/grid slots) and/or `VideoMetadata` (detail-level, for the inspector). Use the next available field number (currently 55+ for VideoMetadata, 48+ for VideoSummary). **After editing the proto, run `kit/regen-proto.sh` then immediately `git checkout kit/Sources/ReelVaultKit/grpc/reelvault.grpc.swift` — only commit `reelvault.pb.swift`.**
 5. **Shared Kotlin model** — `shared/src/main/kotlin/com/reelvault/data/models/Video.kt` adds the field to `VideoSummary` and/or `VideoMetadata` data classes, plus any derived labels (like `slowMotionLabel`).
@@ -42,7 +42,7 @@ Every field follows the same 6-step path:
 | File | Role |
 |---|---|
 | `core/src/metadata.rs` | Central extraction + DB write. `store_metadata()` is the main function. |
-| `core/src/db.rs` | Migration list around line 320–470. Add `ALTER TABLE` here. |
+| `core/src/db.rs` | Versioned migrations in `Database::initialize_conn`. |
 | `core/proto/reelvault.proto` | gRPC wire format. Edit, then regen. |
 | `shared/src/main/kotlin/com/reelvault/data/models/Video.kt` | Kotlin model for all 4 clients. |
 | `shared/src/main/kotlin/com/reelvault/data/repository/VideoRepository.kt` | Maps proto response → Kotlin model. |
@@ -214,10 +214,11 @@ In `core/src/metadata.rs`:
 
 ### DB changes (`core/src/db.rs`)
 
-Add to the migration list:
-```rust
-("metadata.accel_magnitude", "ALTER TABLE metadata ADD COLUMN accel_magnitude BLOB"),
-("metadata.gyro_magnitude",  "ALTER TABLE metadata ADD COLUMN gyro_magnitude BLOB"),
+Add these statements in a new schema version step.
+
+```sql
+ALTER TABLE metadata ADD COLUMN accel_magnitude BLOB;
+ALTER TABLE metadata ADD COLUMN gyro_magnitude BLOB;
 ```
 
 ### Proto changes (`core/proto/reelvault.proto`)
@@ -306,12 +307,12 @@ Extend `core/src/xmp.rs`:
 
 ### DB changes
 
-```rust
-("metadata.description",    "ALTER TABLE metadata ADD COLUMN description TEXT"),
-("metadata.creator",        "ALTER TABLE metadata ADD COLUMN creator TEXT"),
-("metadata.rights",         "ALTER TABLE metadata ADD COLUMN rights TEXT"),
-("metadata.keywords",       "ALTER TABLE metadata ADD COLUMN keywords TEXT"),  // JSON array
-("metadata.headline",       "ALTER TABLE metadata ADD COLUMN headline TEXT"),
+```sql
+ALTER TABLE metadata ADD COLUMN description TEXT;
+ALTER TABLE metadata ADD COLUMN creator TEXT;
+ALTER TABLE metadata ADD COLUMN rights TEXT;
+ALTER TABLE metadata ADD COLUMN keywords TEXT; -- JSON array
+ALTER TABLE metadata ADD COLUMN headline TEXT;
 ```
 
 ### Proto changes
@@ -405,10 +406,10 @@ In `core/src/metadata.rs`, `FFProbeOutput` already has parsed stream list. Add:
 
 ### DB changes
 
-```rust
-("metadata.chapter_count",   "ALTER TABLE metadata ADD COLUMN chapter_count INTEGER DEFAULT 0"),
-("metadata.chapters_json",   "ALTER TABLE metadata ADD COLUMN chapters_json TEXT"),
-("metadata.subtitle_tracks", "ALTER TABLE metadata ADD COLUMN subtitle_tracks INTEGER DEFAULT 0"),
+```sql
+ALTER TABLE metadata ADD COLUMN chapter_count INTEGER DEFAULT 0;
+ALTER TABLE metadata ADD COLUMN chapters_json TEXT;
+ALTER TABLE metadata ADD COLUMN subtitle_tracks INTEGER DEFAULT 0;
 ```
 
 ### Proto changes
@@ -486,9 +487,8 @@ You will need to add `dv_profile: Option<u8>` to the `SideData` struct (ffprobe 
 
 ### DB / Proto / UI
 
-```rust
-// db.rs migration:
-("metadata.dolby_vision_profile", "ALTER TABLE metadata ADD COLUMN dolby_vision_profile INTEGER"),
+```sql
+ALTER TABLE metadata ADD COLUMN dolby_vision_profile INTEGER;
 ```
 
 ```proto
@@ -603,11 +603,11 @@ pub fn read_sidecar(video_path: &Path) -> SonyXmlMetadata {
 
 ### DB / Proto
 
-```rust
-("metadata.production_scene",  "ALTER TABLE metadata ADD COLUMN production_scene TEXT"),
-("metadata.production_take",   "ALTER TABLE metadata ADD COLUMN production_take TEXT"),
-("metadata.nd_filter",         "ALTER TABLE metadata ADD COLUMN nd_filter TEXT"),
-("metadata.lut_name",          "ALTER TABLE metadata ADD COLUMN lut_name TEXT"),
+```sql
+ALTER TABLE metadata ADD COLUMN production_scene TEXT;
+ALTER TABLE metadata ADD COLUMN production_take TEXT;
+ALTER TABLE metadata ADD COLUMN nd_filter TEXT;
+ALTER TABLE metadata ADD COLUMN lut_name TEXT;
 ```
 
 Add to `VideoMetadata` proto. These are detail-only (not summary-level) for v1.
@@ -728,7 +728,7 @@ In priority order:
 3. `core/src/gpmf.rs` — existing GPMF reader (model for Item 1)
 4. `core/src/xmp.rs` — existing XMP reader (model for Items 2 and 13)
 5. `core/src/dji.rs` — existing DJI reader (model for Item 5)
-6. `core/src/db.rs` lines 320–470 — migration list (where to add columns)
+6. `core/src/db.rs` — versioned migration steps in `Database::initialize_conn`
 7. `core/proto/reelvault.proto` — proto fields (add new fields here)
 8. `shared/src/main/kotlin/com/reelvault/data/models/Video.kt` — Kotlin models
 9. `CLAUDE.md` — project-wide coding rules, 4-client parity requirement

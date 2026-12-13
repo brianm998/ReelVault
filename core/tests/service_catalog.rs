@@ -19,6 +19,20 @@ fn atom(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
 
 #[tokio::test]
 async fn production_reel_and_shot_round_trip() {
+    assert_production_reel_and_shot_round_trip(None).await;
+}
+
+#[tokio::test]
+async fn production_reel_and_shot_round_trip_after_v4_upgrade() {
+    assert_production_reel_and_shot_round_trip(Some(4)).await;
+}
+
+#[tokio::test]
+async fn production_reel_and_shot_round_trip_after_v3_upgrade() {
+    assert_production_reel_and_shot_round_trip(Some(3)).await;
+}
+
+async fn assert_production_reel_and_shot_round_trip(previous_version: Option<i64>) {
     let h = Harness::new().await;
     let path = h.dir.path().join("slate.mov");
     let video_id = h
@@ -26,6 +40,22 @@ async fn production_reel_and_shot_round_trip() {
         .add_video(path.to_str().unwrap(), "slate.mov", None, None, None)
         .unwrap();
     let unprobed_id = h.add_video("unprobed.mov", 0);
+    if let Some(version) = previous_version {
+        let catalog_path = h.db.current_path().unwrap();
+        let conn = rusqlite::Connection::open(&catalog_path).unwrap();
+        conn.execute_batch(
+            "ALTER TABLE metadata DROP COLUMN production_reel;
+             ALTER TABLE metadata DROP COLUMN production_shot;",
+        )
+        .unwrap();
+        if version == 3 {
+            conn.execute("ALTER TABLE metadata DROP COLUMN icc_profile_name", [])
+                .unwrap();
+        }
+        conn.pragma_update(None, "user_version", version).unwrap();
+        drop(conn);
+        h.db.set_path(&catalog_path).unwrap();
+    }
     let probe: FFProbeOutput = serde_json::from_str(
         r#"{"streams":[{"codec_type":"video","codec_name":"prores","width":1920,"height":1080}],
             "format":{"duration":"1.0","bit_rate":"1000"}}"#,
