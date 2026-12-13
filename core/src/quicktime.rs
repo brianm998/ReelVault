@@ -80,23 +80,23 @@ pub fn read_icc_profile_name(path: &Path) -> Option<String> {
 
 fn icc_profile_name(reader: &mut (impl Read + Seek)) -> Option<String> {
     let file_end = reader.seek(SeekFrom::End(0)).ok()?;
-    let movie = find_box(reader, 0..file_end, *b"moov")?;
+    let movie = find_box(reader, 0..file_end, *b"moov").ok()??;
     let mut tracks = movie;
     while !tracks.is_empty() {
         let (kind, track) = next_box(reader, &mut tracks)?;
         if kind != *b"trak" {
             continue;
         }
-        let Some(media) = find_box(reader, track, *b"mdia") else {
+        let Some(media) = find_box(reader, track, *b"mdia").ok()? else {
             continue;
         };
-        let Some(handler) = find_box(reader, media.clone(), *b"hdlr") else {
+        let Some(handler) = find_box(reader, media.clone(), *b"hdlr").ok()? else {
             continue;
         };
         if read_at::<12>(reader, handler.start, handler.end)?[8..] == *b"vide" {
-            let media_info = find_box(reader, media, *b"minf")?;
-            let table = find_box(reader, media_info, *b"stbl")?;
-            let descriptions = find_box(reader, table, *b"stsd")?;
+            let media_info = find_box(reader, media, *b"minf").ok()??;
+            let table = find_box(reader, media_info, *b"stbl").ok()??;
+            let descriptions = find_box(reader, table, *b"stsd").ok()??;
             return sample_description_profile(reader, descriptions);
         }
     }
@@ -117,18 +117,20 @@ fn read_at<const N: usize>(
     Some(bytes)
 }
 
+// Distinguish an absent child from an invalid or unreadable box encountered
+// during the search, so a malformed track cannot be skipped as non-video.
 fn find_box(
     reader: &mut (impl Read + Seek),
     mut boxes: Range<u64>,
     wanted: [u8; 4],
-) -> Option<Range<u64>> {
+) -> Result<Option<Range<u64>>, ()> {
     while !boxes.is_empty() {
-        let (kind, payload) = next_box(reader, &mut boxes)?;
+        let (kind, payload) = next_box(reader, &mut boxes).ok_or(())?;
         if kind == wanted {
-            return Some(payload);
+            return Ok(Some(payload));
         }
     }
-    None
+    Ok(None)
 }
 
 fn next_box(
@@ -172,10 +174,10 @@ fn sample_description_profile(reader: &mut (impl Read + Seek), stsd: Range<u64>)
             return None;
         }
         let mut boxes = children..entry.end;
-        while colour.is_none() && !boxes.is_empty() {
+        while !boxes.is_empty() {
             let (kind, payload) = next_box(reader, &mut boxes)?;
             if kind == *b"colr" {
-                colour = Some(payload);
+                colour.get_or_insert(payload);
             }
         }
     }
@@ -713,6 +715,35 @@ mod tests {
             .concat();
             assert_eq!(movie_profile(atom(b"moov", &tracks)).as_deref(), expected);
         }
+    }
+
+    #[test]
+    fn icc_profile_rejects_malformed_track_before_valid_video_track() {
+        let colour = icc_colr(b"prof", 2, &ascii_description("Display P3"));
+        let video = icc_track(b"vide", &colour);
+        let profile_after = |track| movie_profile(atom(b"moov", &[track, video.clone()].concat()));
+
+        for missing_child in [atom(b"trak", &[]), atom(b"trak", &atom(b"mdia", &[]))] {
+            assert_eq!(profile_after(missing_child).as_deref(), Some("Display P3"));
+        }
+
+        for (offset, child) in [(8, "mdia"), (16, "hdlr")] {
+            let mut malformed = video.clone();
+            malformed[offset..offset + 4].copy_from_slice(&u32::MAX.to_be_bytes());
+            assert_eq!(profile_after(malformed), None, "oversized {child}");
+        }
+    }
+
+    #[test]
+    fn icc_profile_checks_sample_entry_children_after_colr() {
+        let mut children = icc_colr(b"prof", 2, &ascii_description("Display P3"));
+        let trailing_child = children.len();
+        children.extend_from_slice(&atom(b"pasp", &[0; 8]));
+        let profile = |children: &[u8]| movie_profile(atom(b"moov", &icc_track(b"vide", children)));
+        assert_eq!(profile(&children).as_deref(), Some("Display P3"));
+
+        children[trailing_child..trailing_child + 4].copy_from_slice(&u32::MAX.to_be_bytes());
+        assert_eq!(profile(&children), None);
     }
 
     #[test]
