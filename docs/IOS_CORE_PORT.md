@@ -34,7 +34,7 @@ revisited, but build against them.
 | D3 | Embedding transport (in-process gRPC vs. UniFFI) | **In-process gRPC.** | Reuses `service.rs`, the whole proto surface, and the existing `VideoRepository` client unchanged. See [§7](#7-how-the-app-embeds-the-core). |
 | D4 | Write metadata back to source files on iOS | **Catalog-only for v1.** | You generally cannot rewrite a Photos-library original in place; the write-tag RPCs become no-ops for Photos sources. See [§6.5](#65-tag-writing-creation-time--gps). |
 | D5 | XMP sidecars in v1 | **Read path: keep (already native). Write path: defer.** | `xmp::read_xmp` is *already* pure-Rust regex (`xmp.rs:233-284`) — iOS-safe today. Only the `exiftool` **write** path (`xmp.rs:681`) is a subprocess, and it's out of scope for v1. |
-| D6 | Schema migration for source identity | **Additive `source_kind` + `source_id` columns on `videos`, via the existing inline migration array.** | `db.rs` migrations are an inline `(label, sql)` array that ignores duplicate-column errors — adding two `ALTER TABLE ADD COLUMN`s is clean and backward-compatible. See [§6.9](#69-ingest--data-model-photos--files). |
+| D6 | Schema migration for source identity | **Add `source_kind` and `source_id` to `videos` in a new versioned migration.** | An `if current < N` step in `db.rs` and a bump to `SCHEMA_VERSION` apply both `ALTER TABLE ADD COLUMN` statements to new and existing catalogs. See [§6.9](#69-ingest--data-model-photos--files). |
 | D7 | Scope of "videos already on device" for v1 | **Photos library first, Files/bookmarks second** (both behind the same `MediaSource` enum). | Photos is the dominant case and has the cleanest API; Files adds security-scoped-bookmark plumbing that can land in a follow-up. |
 
 Still genuinely open (need empirical answers, not opinions): **ProRes RAW decode
@@ -248,11 +248,10 @@ semaphore throttles native decode/encode sessions instead of subprocesses.
     is_online INTEGER DEFAULT 1, group_id TEXT, group_position INTEGER NOT NULL DEFAULT 0
   );
   ```
-- **Migrations are an inline array, not `rusqlite_migration`.** `db.rs`
-  `initialize_conn` (`:310`) runs a `(label, sql)` array (`db.rs:322-438`) with
-  `conn.execute` (`:440`); duplicate-column errors are ignored (`:444-446`), so
-  re-running is idempotent. Adding columns is a one-line append (see
-  [§6.9](#69-ingest--data-model-photos--files)).
+- **Migrations are versioned.** `Database::initialize_conn` runs `schema.sql`
+  and the frozen v1 migration list only when `user_version < 1`. Add columns
+  in a new `if current < N` step and bump `SCHEMA_VERSION` to `N`
+  (see [§6.9](#69-ingest--data-model-photos--files)).
 - Scanning: `indexing::scan_directory(db, config, on_progress)`
   (`indexing.rs:154`) walks `library_locations` recursively with `walkdir`
   (`:181`), extracts metadata in parallel with rayon (`par_iter`, `:234`), and
@@ -337,7 +336,7 @@ platform arm or behavior change · **Replace** = needs a new implementation.
 
 | Module | Verdict | Notes |
 |---|---|---|
-| `db.rs` | **Reuse** | rusqlite bundled SQLite builds for iOS. Catalog path → app container. Inline migration array makes [§6.9](#69-ingest--data-model-photos--files) trivial. |
+| `db.rs` | **Reuse** | rusqlite bundled SQLite builds for iOS. Store the catalog in the app container and add source identity in a versioned migration ([§6.9](#69-ingest--data-model-photos--files)). |
 | `search.rs` | **Reuse** | FTS5 is in bundled SQLite. |
 | `grouping.rs` | **Reuse** | Pure string logic, no IO. |
 | `post_index.rs` | **Reuse** | Worker pool + similarity; pure Rust. Retune `DEFAULT_NUM_WORKERS`. |
@@ -513,14 +512,12 @@ working unchanged. Only the source changes; the bus and RPC are reused.
 
 ### 6.9 Ingest & data model (Photos / Files)
 
-This is the schema-touching part — but small, thanks to the inline migration
-array.
-
-- Add **source kind + stable identity** to `videos`. Append two migrations to the
-  array in `db.rs` (alongside the existing entries around `db.rs:322-438`):
-  ```rust
-  ("videos.source_kind", "ALTER TABLE videos ADD COLUMN source_kind TEXT"),
-  ("videos.source_id",   "ALTER TABLE videos ADD COLUMN source_id TEXT"),
+- Add **source kind + stable identity** to `videos`. Run both statements in a
+  new `if current < N` step in `Database::initialize_conn` and bump
+  `SCHEMA_VERSION` to `N`. Keep `schema.sql` and the v1 migration list frozen.
+  ```sql
+  ALTER TABLE videos ADD COLUMN source_kind TEXT;
+  ALTER TABLE videos ADD COLUMN source_id TEXT;
   ```
   Desktop rows leave them NULL (implicit `kind=path`, identity = `path`). iOS
   rows set `source_kind IN ('photo','bookmark')` and `source_id` =
@@ -839,8 +836,8 @@ Symbols are current; line numbers drift — re-grep the symbol before editing.
 **Data model / reuse**
 - `schema.sql:15-28` `videos` (id TEXT PK, path TEXT UNIQUE NOT NULL, …); 16
   tables + FTS `video_search` (`schema.sql:199`).
-- `db.rs:310` `initialize_conn`; inline migration array `:322-438` (execute :440,
-  duplicate-column ignored :444-446). Migration-only tables: `proxy_links`,
+- `db.rs` `Database::initialize_conn` applies versioned migrations and uses
+  `v1_migrations` for the frozen baseline. Migration-only tables: `proxy_links`,
   `camera_sensor_cache`, `auto_tag_history`, `paired_devices`.
 - `indexing.rs:154` `scan_directory(db, config, on_progress)`; walkdir :181;
   `post_index::spawn` :207; rayon `par_iter` :234; `scan_single_file` :445.

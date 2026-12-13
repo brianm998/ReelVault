@@ -226,9 +226,10 @@ recomputed:
 - **New column `videos.origin_hash TEXT`** on the derived row = the **original's**
   `content_hash`, delivered over the wire in the manifest (§6) and stamped at
   ingest. This is a **provenance label**, not a hash of local bytes.
-- **New table `sync_links`** records the correspondence and derivation. Created
-  via the migrations array in `core/src/db.rs` (same pattern as existing
-  migrations):
+- **New table `sync_links`** records the correspondence and derivation. Create
+  it in a new `if current < N` step in `Database::initialize_conn` in
+  `core/src/db.rs` and bump `SCHEMA_VERSION` to `N`. Keep `schema.sql` and the
+  v1 migration list frozen.
 
 ```sql
 CREATE TABLE IF NOT EXISTS sync_links (
