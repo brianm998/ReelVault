@@ -205,7 +205,9 @@
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Capture</string>
     <string name="detail_section_production">Production</string>
+    <string name="detail_field_reel">Reel</string>
     <string name="detail_field_scene">Scene</string>
+    <string name="detail_field_shot">Shot</string>
     <string name="detail_field_take">Take</string>
     <string name="detail_field_nd_filter">ND filter</string>
     <string name="detail_field_iris">Iris</string>

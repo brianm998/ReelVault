@@ -197,7 +197,9 @@
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Aufnahme</string>
     <string name="detail_section_production">Produktion</string>
+    <string name="detail_field_reel">Band</string>
     <string name="detail_field_scene">Szene</string>
+    <string name="detail_field_shot">Einstellung</string>
     <string name="detail_field_take">Take</string>
     <string name="detail_field_nd_filter">ND-Filter</string>
     <string name="detail_field_iris">Irisblende</string>

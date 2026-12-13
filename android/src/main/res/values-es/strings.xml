@@ -204,7 +204,9 @@
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Captura</string>
     <string name="detail_section_production">Producción</string>
+    <string name="detail_field_reel">Bobina</string>
     <string name="detail_field_scene">Escena</string>
+    <string name="detail_field_shot">Plano</string>
     <string name="detail_field_take">Toma</string>
     <string name="detail_field_nd_filter">Filtro ND</string>
     <string name="detail_field_iris">Diafragma</string>

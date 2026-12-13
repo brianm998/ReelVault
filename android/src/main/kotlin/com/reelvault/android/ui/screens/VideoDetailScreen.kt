@@ -421,8 +421,14 @@ private fun DetailContent(
         if (metadata.hasProductionMetadata) {
             item {
                 MetadataSection(title = stringResource(R.string.detail_section_production)) {
+                    metadata.productionReelLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_reel), it)
+                    }
                     metadata.productionSceneLabel?.let {
                         MetadataRow(stringResource(R.string.detail_field_scene), it)
+                    }
+                    metadata.productionShotLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_shot), it)
                     }
                     metadata.productionTakeLabel?.let {
                         MetadataRow(stringResource(R.string.detail_field_take), it)

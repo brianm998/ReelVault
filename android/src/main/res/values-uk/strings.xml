@@ -211,7 +211,9 @@
     <string name="detail_section_audio">Аудіо</string>
     <string name="detail_section_capture">Зйомка</string>
     <string name="detail_section_production">Виробництво</string>
+    <string name="detail_field_reel">Котушка</string>
     <string name="detail_field_scene">Сцена</string>
+    <string name="detail_field_shot">Кадр</string>
     <string name="detail_field_take">Дубль</string>
     <string name="detail_field_nd_filter">ND-фільтр</string>
     <string name="detail_field_iris">Діафрагма</string>

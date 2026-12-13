@@ -197,7 +197,9 @@
     <string name="detail_section_audio">Ses</string>
     <string name="detail_section_capture">Çekim</string>
     <string name="detail_section_production">Prodüksiyon</string>
+    <string name="detail_field_reel">Makara</string>
     <string name="detail_field_scene">Sahne</string>
+    <string name="detail_field_shot">Çekim</string>
     <string name="detail_field_take">Çekim</string>
     <string name="detail_field_nd_filter">ND filtresi</string>
     <string name="detail_field_iris">İris</string>

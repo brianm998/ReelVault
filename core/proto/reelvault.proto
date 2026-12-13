@@ -560,6 +560,9 @@ message VideoMetadata {
   double spatial_initial_roll = 72;
   string stereo_mode = 73;
   string ambisonics_channel_order = 74;
+  // Embedded XMP editorial identifiers. Empty when absent.
+  string production_reel = 75;
+  string production_shot = 76;
 }
 
 message GetThumbnailRequest {

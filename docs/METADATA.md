@@ -41,7 +41,7 @@ Video file
 │        mode/program, white balance, make, model, capture date
 │     → IPTC Core/Editorial: description, creator, rights, headline,
 │        keywords (dc:subject bag)
-│     → XMP Dynamic Media: scene and take (Sony XML takes precedence per field)
+│     → XMP Dynamic Media: reel, scene, shot, take (Sony XML takes precedence for scene and take)
 │
 ├── QuickTime key walk (quicktime.rs) ────────────── Apple per-track atoms
 │     → moov/meta  (movie level)
@@ -245,6 +245,10 @@ XMP is an XML document embedded in the atom payload. ReelVault uses regex-based 
 | Exposure program | `exif:ExposureProgram` (integer code, translated) | `"Manual"` / `"Aperture priority"` / `"Shutter priority"` / `"Program"` |
 | White balance | `exif:WhiteBalance` (0 = Auto, 1 = Manual) | `"Auto"` / `"Manual"` |
 | Capture date | `exif:DateTimeOriginal` | UTC Unix milliseconds |
+| Reel | `xmpDM:tapeName` | `"A001"` |
+| Scene | `xmpDM:scene` | `"012A"` |
+| Shot | `xmpDM:shotName` | `"007B"` |
+| Take | `xmpDM:takeNumber` | `"003"` |
 
 `exifEX:LensModel` is preferred over `aux:Lens` because it is the full, disambiguating identity string (includes focal range and aperture), whereas `aux:Lens` is a lossier sidecar value sometimes missing model-year suffixes.
 
@@ -496,7 +500,9 @@ All `VideoSummary` fields, plus:
 | `audioChannels` | Int | ffprobe |
 | `audioSampleRate` | Int | ffprobe |
 | `modificationDate` | Long | Filesystem mtime |
+| `productionReel` | String | XMP `xmpDM:tapeName` |
 | `productionScene` | String | Sony XML `Scene` → XMP `xmpDM:scene` |
+| `productionShot` | String | XMP `xmpDM:shotName` |
 | `productionTake` | String | Sony XML `Take` → XMP `xmpDM:takeNumber` |
 | `ndFilter` | String | Sony XML filter setting |
 | `irisFNumber` | Double | Sony XML iris F-number |
@@ -823,11 +829,20 @@ ReelVault records the projection name (`equirectangular`, etc.) and the `spatial
 
 ### 11.13 Frame.io / Editorial Metadata
 
-Premiere, Frame.io, and other editorial workflows can carry scene and take in the XMP Dynamic Media properties `xmpDM:scene` and `xmpDM:takeNumber`. ReelVault reads both RDF attribute and element forms in an embedded XMP packet and stores the identifiers as text in `production_scene` and `production_take`. A Sony XML sidecar takes precedence separately for each field it supplies.
+Premiere, Frame.io, Final Cut Pro, and other editorial workflows can carry slate identifiers in XMP Dynamic Media. ReelVault reads both RDF attribute and element forms in an embedded XMP packet. It stores the identifiers as text and treats blanks as absent.
 
-Every client shows the available Scene, Take, ND filter, Iris, and LUT rows in the **Production** group. ReelVault extracts these fields during indexing or metadata refresh. Existing catalog entries gain the new XMP values when their metadata is refreshed.
+| Field | XMP property | Storage |
+|---|---|---|
+| Reel | `xmpDM:tapeName` | `production_reel` |
+| Scene | `xmpDM:scene` | `production_scene` |
+| Shot | `xmpDM:shotName` | `production_shot` |
+| Take | `xmpDM:takeNumber` | `production_take` |
 
-Reel (`xmpDM:tapeName`), shot (`xmpDM:shotName`), director, and camera operator remain unstored. This extraction also leaves QuickTime editorial user-data tags and ALE comments unsupported.
+A Sony XML sidecar takes precedence separately for scene and take. Reel and shot come from XMP. Sony XML reel and shot marks remain unsupported.
+
+Every client shows the available Reel, Scene, Shot, Take, ND filter, Iris, and LUT rows in that order in the **Production** group. ReelVault extracts these fields during indexing or metadata refresh. Existing catalog entries gain reel and shot values when their metadata is refreshed.
+
+Director and camera operator remain unstored. QuickTime editorial user-data tags and ALE comments remain unsupported.
 
 ---
 

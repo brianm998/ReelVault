@@ -197,7 +197,9 @@
     <string name="detail_section_audio">오디오</string>
     <string name="detail_section_capture">촬영</string>
     <string name="detail_section_production">제작 정보</string>
+    <string name="detail_field_reel">릴</string>
     <string name="detail_field_scene">장면</string>
+    <string name="detail_field_shot">샷</string>
     <string name="detail_field_take">테이크</string>
     <string name="detail_field_nd_filter">ND 필터</string>
     <string name="detail_field_iris">조리개</string>

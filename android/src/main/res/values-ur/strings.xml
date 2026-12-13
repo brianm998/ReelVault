@@ -205,7 +205,9 @@
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Capture</string>
     <string name="detail_section_production">پروڈکشن</string>
+    <string name="detail_field_reel">ریل</string>
     <string name="detail_field_scene">منظر</string>
+    <string name="detail_field_shot">شاٹ</string>
     <string name="detail_field_take">ٹیک</string>
     <string name="detail_field_nd_filter">این ڈی فلٹر</string>
     <string name="detail_field_iris">آئرس</string>

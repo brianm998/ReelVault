@@ -443,7 +443,9 @@ impl MetadataExtractor {
         } else {
             crate::sony_xml::SonyXmlMetadata::default()
         };
-        let (xmp_scene, xmp_take) = xmp.map(|x| (x.scene, x.take)).unwrap_or_default();
+        let (xmp_scene, xmp_take, production_reel, production_shot) = xmp
+            .map(|x| (x.scene, x.take, x.reel, x.shot))
+            .unwrap_or_default();
         let production_scene = sony.scene.or(xmp_scene);
         let production_take = sony.take.or(xmp_take);
         let nd_filter = sony.nd_filter;
@@ -525,8 +527,9 @@ impl MetadataExtractor {
               exposure_mode, exposure_program, white_balance, accel_magnitude, gyro_magnitude,
               description, creator, rights, keywords, headline, chapter_count, chapters_json, subtitle_tracks, dolby_vision_profile,
               production_scene, production_take, nd_filter, iris_f_number, lut_name,
-              spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order, metadata_json)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order, metadata_json,
+              production_reel, production_shot)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(video_id) DO UPDATE SET
              duration_ms=excluded.duration_ms,
              frame_count=excluded.frame_count,
@@ -583,6 +586,8 @@ impl MetadataExtractor {
              dolby_vision_profile=excluded.dolby_vision_profile,
              production_scene=excluded.production_scene,
              production_take=excluded.production_take,
+             production_reel=excluded.production_reel,
+             production_shot=excluded.production_shot,
              nd_filter=excluded.nd_filter,
              iris_f_number=excluded.iris_f_number,
              lut_name=excluded.lut_name,
@@ -658,7 +663,9 @@ impl MetadataExtractor {
                 spatial_initial_roll,
                 stereo_mode,
                 ambisonics_channel_order,
-                metadata_json
+                metadata_json,
+                production_reel,
+                production_shot,
             ],
         )
         .map_err(|e| ReelVaultError::DatabaseError(e.to_string()))?;

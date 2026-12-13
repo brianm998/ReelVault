@@ -226,7 +226,9 @@
     <string name="detail_section_audio">الصوت</string>
     <string name="detail_section_capture">الالتقاط</string>
     <string name="detail_section_production">الإنتاج</string>
+    <string name="detail_field_reel">البكرة</string>
     <string name="detail_field_scene">المشهد</string>
+    <string name="detail_field_shot">اللقطة</string>
     <string name="detail_field_take">اللقطة</string>
     <string name="detail_field_nd_filter">مرشح الكثافة المحايدة</string>
     <string name="detail_field_iris">فتحة العدسة</string>

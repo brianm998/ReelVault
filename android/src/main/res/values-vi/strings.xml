@@ -197,7 +197,9 @@
     <string name="detail_section_audio">Âm thanh</string>
     <string name="detail_section_capture">Chụp quay</string>
     <string name="detail_section_production">Sản xuất</string>
+    <string name="detail_field_reel">Cuộn phim</string>
     <string name="detail_field_scene">Cảnh</string>
+    <string name="detail_field_shot">Cú máy</string>
     <string name="detail_field_take">Lần quay</string>
     <string name="detail_field_nd_filter">Bộ lọc ND</string>
     <string name="detail_field_iris">Khẩu độ</string>

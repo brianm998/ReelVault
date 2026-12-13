@@ -347,7 +347,9 @@
     <!-- new -->
     <string name="detail_section_capture">撮影情報</string>
     <string name="detail_section_production">制作情報</string>
+    <string name="detail_field_reel">リール</string>
     <string name="detail_field_scene">シーン</string>
+    <string name="detail_field_shot">ショット</string>
     <string name="detail_field_take">テイク</string>
     <string name="detail_field_nd_filter">NDフィルター</string>
     <string name="detail_field_iris">アイリス</string>
