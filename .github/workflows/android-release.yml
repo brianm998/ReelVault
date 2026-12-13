@@ -27,6 +27,14 @@ name: Android Release
 #   1. Create the app in the Play Console and upload the FIRST AAB by hand —
 #      the API cannot create the listing or publish the first release.
 #   2. Link the service account and grant it release permissions (above).
+#
+# Which event does the work: MASON starts every build by workflow_dispatch (dry
+# run or real, on the tag for a real one). It also pushes the tag
+# v{version}-{build}; that push run skips every job here (the `version` job's
+# `if`), so a build runs once. A hand-pushed legacy tag v{X.Y.Z} has no `-` and
+# does the work itself, including the CI gate. On dispatch the `ci` job is
+# skipped: the commit already passed CI on push and MASON's release gate checks
+# it. Build jobs run when `ci` succeeded or was skipped, never when it failed.
 
 on:
   push:
@@ -52,6 +60,7 @@ jobs:
   # ── First job: secrets present, version/build/tag resolved ────────────────
   version:
     name: Check secrets, resolve version
+    if: github.event_name == 'workflow_dispatch' || !contains(github.ref_name, '-')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
@@ -82,16 +91,19 @@ jobs:
   ci:
     name: Rust core CI
     needs: version
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/ci.yml
 
   android-ci:
     name: Android CI
     needs: version
+    if: github.event_name != 'workflow_dispatch'
     uses: ./.github/workflows/android-ci.yml
 
   release:
     name: Build & publish to Google Play
     needs: [version, ci, android-ci]
+    if: ${{ !cancelled() && needs.version.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.ci.result) && contains(fromJSON('["success","skipped"]'), needs['android-ci'].result) }}
     runs-on: ubuntu-latest
     env:
       REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
