@@ -674,9 +674,11 @@ This is a very large scope item. `exiftool` supports hundreds of manufacturer-sp
 
 Read the `colr` atom from the MP4/MOV container (an atom ReelVault's QuickTime walker already traverses but ignores). The `colr` atom has a 4-byte type tag (`nclx` for parametric or `rICC` / `prof` for an embedded ICC profile binary). For `nclx`: extract primaries, transfer, matrix, full-range flag — these are already exposed via ffprobe's `color_primaries` / `color_transfer`. For embedded ICC: extract the profile description string (inside the ICC binary at a well-known offset). Add `icc_profile_name: Option<String>` to the DB and proto. Extend `core/src/quicktime.rs` to also record the `colr` atom payload.
 
-### Item 13: Frame.io / Editorial Identifiers
+### Item 13: Frame.io / Editorial Identifiers ✅ Done
 
-Read editorial metadata from the XMP packet's `xmpDM:` namespace (the XMP Dynamic Media schema that Premiere, Frame.io, and FCP use for scene/shot/take/reel). Add to the `parse_xmp()` function in `core/src/xmp.rs`: `xmpDM:scene`, `xmpDM:shot`, `xmpDM:take`, `xmpDM:reel`, `xmpDM:cameraAngle`, `xmpDM:cameraModel` (may differ from EXIF model), `xmpDM:director`, `xmpDM:cameraOperator`. Store as `metadata.scene`, `metadata.take`, `metadata.reel` (reuse the columns from Item 6 Sony XML if you've done that first — they share the same semantic fields). This ensures both Frame.io/Premiere-exported files and Sony-sidecar files populate the same DB columns.
+Embedded XMP Dynamic Media `xmpDM:scene` and `xmpDM:takeNumber` populate the existing `metadata.production_scene` and `metadata.production_take` columns as text. Sony XML wins per field when it supplies a value. The **Production** group in all four clients shows available Scene, Take, ND filter, Iris, and LUT values.
+
+The Dynamic Media properties for reel and shot are `xmpDM:tapeName` and `xmpDM:shotName`. Both remain unstored, as do director and camera operator.
 
 ---
 

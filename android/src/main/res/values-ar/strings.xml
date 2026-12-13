@@ -225,6 +225,12 @@
     <string name="detail_section_video">الفيديو</string>
     <string name="detail_section_audio">الصوت</string>
     <string name="detail_section_capture">الالتقاط</string>
+    <string name="detail_section_production">الإنتاج</string>
+    <string name="detail_field_scene">المشهد</string>
+    <string name="detail_field_take">اللقطة</string>
+    <string name="detail_field_nd_filter">مرشح الكثافة المحايدة</string>
+    <string name="detail_field_iris">فتحة العدسة</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">اسم الملف</string>
     <string name="detail_field_path">المسار</string>
     <string name="detail_field_size">الحجم</string>

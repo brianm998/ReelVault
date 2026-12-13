@@ -418,6 +418,28 @@ private fun DetailContent(
             }
         }
 
+        if (metadata.hasProductionMetadata) {
+            item {
+                MetadataSection(title = stringResource(R.string.detail_section_production)) {
+                    metadata.productionSceneLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_scene), it)
+                    }
+                    metadata.productionTakeLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_take), it)
+                    }
+                    metadata.ndFilterLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_nd_filter), it)
+                    }
+                    metadata.irisLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_iris), it)
+                    }
+                    metadata.lutLabel?.let {
+                        MetadataRow(stringResource(R.string.detail_field_lut), it)
+                    }
+                }
+            }
+        }
+
         // ── Location ──────────────────────────────────────────────────────
         item {
             LocationSection(

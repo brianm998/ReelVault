@@ -78,6 +78,7 @@ struct DetailView: View {
     // Per-section collapse state for the panel (persists for the session).
     @State private var detailsExpanded = true
     @State private var exifExpanded = true
+    @State private var productionExpanded = true
     @State private var notesExpanded = true
     @State private var keywordsExpanded = true
     @State private var stackExpanded = true
@@ -329,6 +330,30 @@ struct DetailView: View {
                         }
                     }
                 }
+                }
+            }
+
+            let production = metadata.production
+            if production.hasValues {
+                CollapsibleSection(
+                    title: ResourceBundle.localizedString("Production"),
+                    expanded: $productionExpanded
+                ) {
+                    if let value = production.scene {
+                        MetadataItemView(label: ResourceBundle.localizedString("Scene"), value: value)
+                    }
+                    if let value = production.take {
+                        MetadataItemView(label: ResourceBundle.localizedString("Take"), value: value)
+                    }
+                    if let value = production.ndFilter {
+                        MetadataItemView(label: ResourceBundle.localizedString("ND filter"), value: value)
+                    }
+                    if let value = production.irisLabel {
+                        MetadataItemView(label: ResourceBundle.localizedString("Iris"), value: value)
+                    }
+                    if let value = production.lutName {
+                        MetadataItemView(label: ResourceBundle.localizedString("LUT"), value: value)
+                    }
                 }
             }
 

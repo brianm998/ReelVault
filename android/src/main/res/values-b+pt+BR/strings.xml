@@ -229,6 +229,12 @@
     <string name="detail_section_video">Vídeo</string>
     <string name="detail_section_audio">Áudio</string>
     <string name="detail_section_capture">Captura</string>
+    <string name="detail_section_production">Produção</string>
+    <string name="detail_field_scene">Cena</string>
+    <string name="detail_field_take">Tomada</string>
+    <string name="detail_field_nd_filter">Filtro ND</string>
+    <string name="detail_field_iris">Diafragma</string>
+    <string name="detail_field_lut">LUT</string>
     <!-- "Filename" → kit/macOS/iOS corpus: "Nome do arquivo" -->
     <string name="detail_field_filename">Nome do arquivo</string>
     <string name="detail_field_path">Caminho</string>

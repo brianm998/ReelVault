@@ -1397,7 +1397,7 @@ public class VideoRepository: ObservableObject {
         )
     }
 
-    private static func makeMetadata(_ p: Reelvault_VideoMetadata) -> VideoMetadata {
+    nonisolated static func makeMetadata(_ p: Reelvault_VideoMetadata) -> VideoMetadata {
         VideoMetadata(
             id: p.id,
             filename: p.filename,
@@ -1447,7 +1447,14 @@ public class VideoRepository: ObservableObject {
             spatial: p.spatial,
             projection: p.projection,
             gpsTrack: p.gpsTrack,
-            gpsTrackDistanceM: p.gpsTrackDistanceM
+            gpsTrackDistanceM: p.gpsTrackDistanceM,
+            production: ProductionMetadata(
+                scene: p.productionScene,
+                take: p.productionTake,
+                ndFilter: p.ndFilter,
+                irisFNumber: p.irisFNumber,
+                lutName: p.lutName
+            )
         )
     }
 

@@ -34,13 +34,14 @@ Video file
 │     → stream tags: rotate, timecode, capture fps
 │     → stream side data: display matrix (iPhone portrait), spherical XMP
 │
-├── XMP atom walk (xmp.rs) ───────────────────────── embedded photo EXIF + IPTC
+├── XMP atom walk (xmp.rs) ───────────────────────── embedded EXIF + IPTC + editorial
 │     → moov/udta/XMP_  (MOV)
 │     → top-level uuid BE7ACFCB… (MP4)
 │     → Photo EXIF: lens, ISO, aperture, shutter, focal length, exposure
 │        mode/program, white balance, make, model, capture date
 │     → IPTC Core/Editorial: description, creator, rights, headline,
 │        keywords (dc:subject bag)
+│     → XMP Dynamic Media: scene and take (Sony XML takes precedence per field)
 │
 ├── QuickTime key walk (quicktime.rs) ────────────── Apple per-track atoms
 │     → moov/meta  (movie level)
@@ -72,8 +73,8 @@ Video file
 │     → full flight path (downsampled polyline + total distance)
 │
 ├── Sony Professional XML sidecar (sony_xml.rs) ── production metadata
-│     → <clip>.XML (next to <clip>.MP4 or <clip>.MXF)
-│     → clip name, scene, take, ND filter, iris F-number, LUT name
+│     → <clip>.XML / <clip>.xml (next to <clip>.MP4 or <clip>.MOV)
+│     → scene, take, ND filter, iris F-number, LUT name
 │
 └── Audio loudness (on-demand) ──────────────────── EBU R128
       → ffmpeg ebur128 filter, ametadata output
@@ -495,6 +496,11 @@ All `VideoSummary` fields, plus:
 | `audioChannels` | Int | ffprobe |
 | `audioSampleRate` | Int | ffprobe |
 | `modificationDate` | Long | Filesystem mtime |
+| `productionScene` | String | Sony XML `Scene` → XMP `xmpDM:scene` |
+| `productionTake` | String | Sony XML `Take` → XMP `xmpDM:takeNumber` |
+| `ndFilter` | String | Sony XML filter setting |
+| `irisFNumber` | Double | Sony XML iris F-number |
+| `lutName` | String | Sony XML LUT name |
 
 ### 9.3 Derived / Computed Fields (Client-Side)
 
@@ -562,6 +568,7 @@ The detail/inspector panel on all clients shows the full `VideoMetadata` set in 
 - **Color** — transfer function, color primaries, projection (if 360°), spatial (if Vision Pro)
 - **Audio** — codec, channels, sample rate, bit depth, language, track count
 - **Camera** — body (with toggleable internal name), lens, ISO, aperture, shutter, focal length, exposure mode, exposure program, white balance
+- **Production** — Scene, Take, ND filter, Iris (e.g. `f/2.8`), LUT. The group appears when at least one field has a value.
 - **Location** — GPS lat/lon, altitude, GPS track distance
 - **Graphs** — audio loudness waveform (on-demand), GPS track (link to map)
 
@@ -650,13 +657,13 @@ Uses ffmpeg to safely extract the first subtitle stream; recognizes DJI data pat
 
 ### 11.6 Sony Professional XML Sidecar
 
-**Source:** `core/src/sony_xml.rs` (`<clip>.XML` next to `<clip>.MP4` / `<clip>.MXF`)
+**Source:** `core/src/sony_xml.rs` (`<clip>.XML` or `<clip>.xml` next to `<clip>.MP4` / `<clip>.MOV`)
 
 Sony VENICE, FX9, FX6, and FX3 cameras produce XML sidecars with production metadata used in broadcast and scripted workflows.
 
 | XML field | Storage | Notes |
 |---|---|---|
-| `<ClipName>` | `production_scene` (reused) | Clip identifier |
+| `<ClipName>` | — | Parsed clip identifier, currently unstored |
 | `Scene` attribute | `production_scene` | Scene number (e.g., "1") |
 | `Take` attribute | `production_take` | Take number (e.g., "3") |
 | `<NDFilter Value>` | `nd_filter` | Filter setting (e.g., "1/4", "1/8", "Auto") |
@@ -753,7 +760,7 @@ Sony's XDCAM, VENICE, FX9, and FX6 cameras write a sidecar XML file (`.XML` next
 - Codec profile details (XAVC S class, profile, level)
 - LUT name applied on-set
 
-These are used in broadcast and scripted productions for editorial metadata round-tripping. ReelVault does not read Sony sidecar XMLs.
+ReelVault stores scene, take, ND filter, iris F-number, and LUT name from matching Sony XML sidecars for MP4 and MOV clips. Reel name, shot mark, audio channel labels and levels, SDI output configuration, and codec profile details from the sidecar remain unsupported.
 
 ### 11.7 ARRI Metadata
 
@@ -816,15 +823,11 @@ ReelVault records the projection name (`equirectangular`, etc.) and the `spatial
 
 ### 11.13 Frame.io / Editorial Metadata
 
-Some delivery pipelines embed editorial identifiers in QuickTime user data (`moov/udta`) or in custom XMP namespaces:
+Premiere, Frame.io, and other editorial workflows can carry scene and take in the XMP Dynamic Media properties `xmpDM:scene` and `xmpDM:takeNumber`. ReelVault reads both RDF attribute and element forms in an embedded XMP packet and stores the identifiers as text in `production_scene` and `production_take`. A Sony XML sidecar takes precedence separately for each field it supplies.
 
-- Scene / shot / take numbers (`SHOT`, `TAKE` user data atoms, or Frame.io XMP)
-- Slate information (clapper name, director, camera operator)
-- Production company and project name
-- Reel name and tape ID
-- ALE (Avid Log Exchange) comment fields
+Every client shows the available Scene, Take, ND filter, Iris, and LUT rows in the **Production** group. ReelVault extracts these fields during indexing or metadata refresh. Existing catalog entries gain the new XMP values when their metadata is refreshed.
 
-These exist primarily in files that have passed through an on-set logger (Silverstack, Lumberjack, Shot Hub) or a post-production system. ReelVault does not read them.
+Reel (`xmpDM:tapeName`), shot (`xmpDM:shotName`), director, and camera operator remain unstored. This extraction also leaves QuickTime editorial user-data tags and ALE comments unsupported.
 
 ---
 

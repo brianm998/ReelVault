@@ -196,6 +196,12 @@
     <string name="detail_section_video">वीडियो</string>
     <string name="detail_section_audio">ऑडियो</string>
     <string name="detail_section_capture">कैप्चर</string>
+    <string name="detail_section_production">प्रोडक्शन</string>
+    <string name="detail_field_scene">दृश्य</string>
+    <string name="detail_field_take">टेक</string>
+    <string name="detail_field_nd_filter">ND फ़िल्टर</string>
+    <string name="detail_field_iris">आइरिस</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">फ़ाइल नाम</string>
     <string name="detail_field_path">पथ</string>
     <string name="detail_field_size">आकार</string>

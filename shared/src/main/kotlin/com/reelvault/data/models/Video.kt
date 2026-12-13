@@ -6,6 +6,7 @@ package com.reelvault.data.models
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.roundToInt
 
 data class VideoSummary(
@@ -268,8 +269,8 @@ data class VideoMetadata(
     /** Dolby Vision profile number (0–9 for profiles 4, 5, 8.1, 8.4, etc.);
      *  -1 when absent. Influences the dynamic_range label when present. */
     val dolbyVisionProfile: Int = -1,
-    /** Sony Professional XML sidecar metadata: production scene and take numbers,
-     *  ND filter setting, iris F-number, and LUT name. All empty/0 when not present. */
+    /** Production identifiers from Sony XML or embedded XMP, plus Sony XML
+     *  capture settings. All empty/0 when absent. */
     val productionScene: String = "",
     val productionTake: String = "",
     val ndFilter: String = "",
@@ -284,6 +285,16 @@ data class VideoMetadata(
     val stereoMode: String = "",
     val ambisonicsChannelOrder: String = "",
 ) {
+    val productionSceneLabel: String? get() = productionScene.takeIf { it.isNotBlank() }
+    val productionTakeLabel: String? get() = productionTake.takeIf { it.isNotBlank() }
+    val ndFilterLabel: String? get() = ndFilter.takeIf { it.isNotBlank() }
+    val irisLabel: String? get() =
+        if (irisFNumber.isFinite() && irisFNumber > 0) String.format(Locale.ROOT, "f/%.1f", irisFNumber) else null
+    val lutLabel: String? get() = lutName.takeIf { it.isNotBlank() }
+    val hasProductionMetadata: Boolean get() =
+        productionSceneLabel != null || productionTakeLabel != null || ndFilterLabel != null ||
+            irisLabel != null || lutLabel != null
+
     val resolution: String get() = "$width x $height"
     /** True when the clip is 360°/spherical. */
     val is360: Boolean get() = projection.isNotEmpty()

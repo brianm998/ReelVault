@@ -72,6 +72,7 @@ fun DetailScreen(
     // Per-section collapse state for the panel (persists for the session).
     val detailsExpanded = remember { mutableStateOf(true) }
     val exifExpanded = remember { mutableStateOf(true) }
+    val productionExpanded = remember { mutableStateOf(true) }
     val keywordsExpanded = remember { mutableStateOf(true) }
     val notesExpanded = remember { mutableStateOf(true) }
     val stackExpanded = remember { mutableStateOf(true) }
@@ -385,6 +386,31 @@ fun DetailScreen(
                         }
                     }
                     } // CollapsibleSection EXIF
+                }
+
+                val production = metadata.value!!
+                if (production.hasProductionMetadata) {
+                    CollapsibleSection(
+                        title = Strings["detail_section_production"],
+                        expanded = productionExpanded.value,
+                        onToggle = { productionExpanded.value = !productionExpanded.value },
+                    ) {
+                        production.productionSceneLabel?.let {
+                            MetadataItem(Strings["detail_field_scene"], it)
+                        }
+                        production.productionTakeLabel?.let {
+                            MetadataItem(Strings["detail_field_take"], it)
+                        }
+                        production.ndFilterLabel?.let {
+                            MetadataItem(Strings["detail_field_nd_filter"], it)
+                        }
+                        production.irisLabel?.let {
+                            MetadataItem(Strings["detail_field_iris"], it)
+                        }
+                        production.lutLabel?.let {
+                            MetadataItem(Strings["detail_field_lut"], it)
+                        }
+                    }
                 }
 
                 // "Set / Edit location" button. Surfaced even when no EXIF

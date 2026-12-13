@@ -210,6 +210,12 @@
     <string name="detail_section_video">Video</string>
     <string name="detail_section_audio">Zvuk</string>
     <string name="detail_section_capture">Záznam</string>
+    <string name="detail_section_production">Produkce</string>
+    <string name="detail_field_scene">Scéna</string>
+    <string name="detail_field_take">Záběr</string>
+    <string name="detail_field_nd_filter">ND filtr</string>
+    <string name="detail_field_iris">Clona</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Název souboru</string>
     <string name="detail_field_path">Cesta</string>
     <string name="detail_field_size">Velikost</string>

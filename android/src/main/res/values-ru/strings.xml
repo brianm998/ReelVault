@@ -210,6 +210,12 @@
     <string name="detail_section_video">Видео</string>
     <string name="detail_section_audio">Аудио</string>
     <string name="detail_section_capture">Съёмка</string>
+    <string name="detail_section_production">Производство</string>
+    <string name="detail_field_scene">Сцена</string>
+    <string name="detail_field_take">Дубль</string>
+    <string name="detail_field_nd_filter">ND-фильтр</string>
+    <string name="detail_field_iris">Диафрагма</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Имя файла</string>
     <string name="detail_field_path">Путь</string>
     <string name="detail_field_size">Размер</string>

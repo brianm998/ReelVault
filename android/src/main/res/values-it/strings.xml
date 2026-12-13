@@ -196,6 +196,12 @@
     <string name="detail_section_video">Video</string>
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Acquisizione</string>
+    <string name="detail_section_production">Produzione</string>
+    <string name="detail_field_scene">Scena</string>
+    <string name="detail_field_take">Ciak</string>
+    <string name="detail_field_nd_filter">Filtro ND</string>
+    <string name="detail_field_iris">Diaframma</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Nome file</string>
     <string name="detail_field_path">Percorso</string>
     <string name="detail_field_size">Dimensione</string>

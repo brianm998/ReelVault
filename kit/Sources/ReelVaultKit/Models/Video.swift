@@ -386,6 +386,7 @@ public struct VideoMetadata: Identifiable, Sendable {
     /// none), and its total ground distance in metres (0 if none).
     public let gpsTrack: String
     public let gpsTrackDistanceM: Double
+    public let production: ProductionMetadata
 
     public var resolution: String { "\(width)×\(height)" }
     /// True when the clip is 360°/spherical (carries a projection).
@@ -454,6 +455,32 @@ public struct VideoMetadata: Identifiable, Sendable {
         if creationDate == 0 { return String(localized: "Unknown", bundle: .reelVaultKit) }
         let date = Date(timeIntervalSince1970: TimeInterval(creationDate / 1000))
         return date.formatted(date: .abbreviated, time: .omitted)
+    }
+}
+
+public struct ProductionMetadata: Sendable {
+    public let scene: String?
+    public let take: String?
+    public let ndFilter: String?
+    public let irisLabel: String?
+    public let lutName: String?
+
+    init(scene: String = "", take: String = "", ndFilter: String = "", irisFNumber: Double = 0, lutName: String = "") {
+        self.scene = Self.nonblank(scene)
+        self.take = Self.nonblank(take)
+        self.ndFilter = Self.nonblank(ndFilter)
+        self.irisLabel = irisFNumber.isFinite && irisFNumber > 0
+            ? String(format: "f/%.1f", locale: Locale(identifier: "en_US_POSIX"), irisFNumber)
+            : nil
+        self.lutName = Self.nonblank(lutName)
+    }
+
+    public var hasValues: Bool {
+        scene != nil || take != nil || ndFilter != nil || irisLabel != nil || lutName != nil
+    }
+
+    private static func nonblank(_ value: String) -> String? {
+        value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : value
     }
 }
 

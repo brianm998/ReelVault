@@ -50,7 +50,7 @@ const ADOBE_XMP_UUID: [u8; 16] = [
 /// or malformed files.
 const MAX_DEPTH: u8 = 8;
 
-/// Photo-EXIF fields recovered from a video's embedded XMP packet.
+/// Photo-EXIF and editorial fields recovered from a video's embedded XMP packet.
 /// Every field is optional — most clips carry only a subset (lens-only
 /// for a Premiere export, full EXIF for a tool that built the video
 /// from a photo sequence), and many carry none at all.
@@ -93,6 +93,10 @@ pub struct XmpMetadata {
     /// Free-form keywords from `dc:subject` (a bag of strings).
     pub keywords: Vec<String>,
     pub headline: Option<String>,
+    /// Editorial scene identifier, from `xmpDM:scene`.
+    pub scene: Option<String>,
+    /// Editorial take identifier, from `xmpDM:takeNumber`.
+    pub take: Option<String>,
 }
 
 impl XmpMetadata {
@@ -115,6 +119,8 @@ impl XmpMetadata {
             && self.rights.is_none()
             && self.keywords.is_empty()
             && self.headline.is_none()
+            && self.scene.is_none()
+            && self.take.is_none()
     }
 }
 
@@ -235,7 +241,7 @@ fn walk_atoms<R: Read + Seek>(
     Ok(None)
 }
 
-/// Parse the XMP XML, pulling out the photo-EXIF fields we care
+/// Parse the XMP XML, pulling out the metadata fields we care
 /// about. We don't carry a full XML parser; the XMP format produced
 /// by exiftool/Adobe is consistent enough that targeted regex
 /// extraction is both correct and fast for our needs. CDATA and
@@ -309,6 +315,8 @@ fn parse_xmp(xml: &str) -> XmpMetadata {
     if let Some(v) = scrape(xml, "Headline") {
         out.headline = Some(v);
     }
+    out.scene = scrape(xml, "scene").filter(|value| !value.trim().is_empty());
+    out.take = scrape(xml, "takeNumber").filter(|value| !value.trim().is_empty());
 
     out
 }
@@ -338,7 +346,7 @@ fn scrape(xml: &str, local_name: &str) -> Option<String> {
     }
     // Attribute-shorthand form. Allow either quoting style.
     let attr_pat = format!(
-        r#"(?:^|\s)(?:[A-Za-z_][\w.-]*:)?{name}=("([^"]*)"|'([^']*)')"#,
+        r#"(?:^|\s)(?:[A-Za-z_][\w.-]*:)?{name}\s*=\s*("([^"]*)"|'([^']*)')"#,
         name = regex::escape(local_name)
     );
     if let Ok(re) = Regex::new(&attr_pat) {
@@ -490,10 +498,9 @@ fn decode_entities(s: &str) -> String {
         return s.to_string();
     }
     let mut out = String::with_capacity(s.len());
-    let bytes = s.as_bytes();
     let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'&' {
+    while let Some(ch) = s[i..].chars().next() {
+        if ch == '&' {
             // Find the terminating ';'
             if let Some(semi) = s[i..].find(';') {
                 let ent = &s[i + 1..i + semi];
@@ -518,8 +525,8 @@ fn decode_entities(s: &str) -> String {
                 }
             }
         }
-        out.push(bytes[i] as char);
-        i += 1;
+        out.push(ch);
+        i += ch.len_utf8();
     }
     out
 }
@@ -527,6 +534,53 @@ fn decode_entities(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn editorial_attributes() {
+        let m = parse_xmp(
+            r#"<rdf:Description xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/"
+                xmpDM:scene="012A" xmpDM:takeNumber = '003'/>"#,
+        );
+        assert_eq!(m.scene.as_deref(), Some("012A"));
+        assert_eq!(m.take.as_deref(), Some("003"));
+    }
+
+    #[test]
+    fn editorial_elements() {
+        let m = parse_xmp(
+            r#"<rdf:Description xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/">
+                <xmpDM:scene> 004B — Été &amp; nuit </xmpDM:scene>
+                <xmpDM:takeNumber>02 pickup</xmpDM:takeNumber>
+            </rdf:Description>"#,
+        );
+        assert_eq!(m.scene.as_deref(), Some("004B — Été & nuit"));
+        assert_eq!(m.take.as_deref(), Some("02 pickup"));
+    }
+
+    #[test]
+    fn editorial_fields_require_exact_nonblank_values() {
+        for packet in [
+            r#"<rdf:Description xmpDM:sceneName="012A" xmpDM:take="01"
+                xmpDM:takeNumberSuffix="02" xmpDM:shotName="03" xmpDM:tapeName="A001"/>"#,
+            r#"<rdf:Description xmpDM:scene=" "><xmpDM:takeNumber> </xmpDM:takeNumber></rdf:Description>"#,
+        ] {
+            let m = parse_xmp(packet);
+            assert_eq!(m.scene, None);
+            assert_eq!(m.take, None);
+            assert!(m.is_empty());
+        }
+    }
+
+    #[test]
+    fn either_editorial_field_makes_packet_nonempty() {
+        let scene = parse_xmp(r#"<rdf:Description xmpDM:scene="01"/>"#);
+        assert_eq!(scene.take, None);
+        assert!(!scene.is_empty());
+
+        let take = parse_xmp("<xmpDM:takeNumber>02</xmpDM:takeNumber>");
+        assert_eq!(take.scene, None);
+        assert!(!take.is_empty());
+    }
 
     #[test]
     fn exif_datetime_formats() {
