@@ -197,7 +197,9 @@
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Acquisizione</string>
     <string name="detail_section_production">Produzione</string>
+    <string name="detail_field_reel">Bobina</string>
     <string name="detail_field_scene">Scena</string>
+    <string name="detail_field_shot">Inquadratura</string>
     <string name="detail_field_take">Ciak</string>
     <string name="detail_field_nd_filter">Filtro ND</string>
     <string name="detail_field_iris">Diaframma</string>

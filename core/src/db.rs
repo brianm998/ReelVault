@@ -839,6 +839,9 @@ impl Database {
   AFTER DELETE ON collection_members BEGIN
     UPDATE videos SET marks_rev = marks_rev + 1 WHERE id = OLD.video_id;
   END"),
+            // Embedded XMP Dynamic Media editorial identifiers.
+            ("metadata.production_reel", "ALTER TABLE metadata ADD COLUMN production_reel TEXT"),
+            ("metadata.production_shot", "ALTER TABLE metadata ADD COLUMN production_shot TEXT"),
         ];
         let backfills: &[(&str, &str)] = &[
             // Backfill: for catalogs whose single-column relation

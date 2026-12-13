@@ -2,9 +2,75 @@
 mod common;
 
 use common::Harness;
+use reelvault_core::metadata::{FFProbeOutput, MetadataExtractor};
 use reelvault_core::service::reelvault::reel_vault_server::ReelVault;
 use reelvault_core::service::reelvault::*;
 use tonic::{Code, Request};
+
+#[tokio::test]
+async fn production_reel_and_shot_round_trip() {
+    fn atom(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+        let mut bytes = u32::try_from(payload.len() + 8)
+            .unwrap()
+            .to_be_bytes()
+            .to_vec();
+        bytes.extend_from_slice(kind);
+        bytes.extend_from_slice(payload);
+        bytes
+    }
+
+    let h = Harness::new().await;
+    let path = h.dir.path().join("slate.mov");
+    let video_id = h
+        .db
+        .add_video(path.to_str().unwrap(), "slate.mov", None, None, None)
+        .unwrap();
+    let unprobed_id = h.add_video("unprobed.mov", 0);
+    let probe: FFProbeOutput = serde_json::from_str(
+        r#"{"streams":[{"codec_type":"video","codec_name":"prores","width":1920,"height":1080}],
+            "format":{"duration":"1.0","bit_rate":"1000"}}"#,
+    )
+    .unwrap();
+
+    let unprobed = h
+        .svc
+        .get_metadata(Request::new(GetMetadataRequest { video_id: unprobed_id }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert!(unprobed.production_reel.is_empty());
+    assert!(unprobed.production_shot.is_empty());
+
+    for (attributes, reel, shot) in [
+        (
+            r#"xmpDM:tapeName="0007-A" xmpDM:shotName="012B &amp; pickup""#,
+            "0007-A",
+            "012B & pickup",
+        ),
+        ("", "", ""),
+    ] {
+        let packet = format!(
+            r#"<rdf:Description xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/"
+                xmpDM:scene="01" {attributes}/>"#
+        );
+        let mov = atom(b"moov", &atom(b"udta", &atom(b"XMP_", packet.as_bytes())));
+        std::fs::write(&path, &mov).unwrap();
+        MetadataExtractor::store_metadata(&h.db, &video_id, &path, &probe, mov.len() as i64)
+            .unwrap();
+
+        let metadata = h
+            .svc
+            .get_metadata(Request::new(GetMetadataRequest {
+                video_id: video_id.clone(),
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(metadata.production_reel, reel);
+        assert_eq!(metadata.production_shot, shot);
+        assert_eq!(metadata.production_scene, "01");
+    }
+}
 
 fn list_req(limit: i32, offset: i32, sort: &str, asc: bool) -> ListVideosRequest {
     ListVideosRequest {

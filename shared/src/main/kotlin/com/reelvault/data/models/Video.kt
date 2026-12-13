@@ -284,7 +284,11 @@ data class VideoMetadata(
     val spatialInitialRoll: Double = 0.0,
     val stereoMode: String = "",
     val ambisonicsChannelOrder: String = "",
+    val productionReel: String = "",
+    val productionShot: String = "",
 ) {
+    val productionReelLabel: String? get() = productionReel.takeIf { it.isNotBlank() }
+    val productionShotLabel: String? get() = productionShot.takeIf { it.isNotBlank() }
     val productionSceneLabel: String? get() = productionScene.takeIf { it.isNotBlank() }
     val productionTakeLabel: String? get() = productionTake.takeIf { it.isNotBlank() }
     val ndFilterLabel: String? get() = ndFilter.takeIf { it.isNotBlank() }
@@ -292,8 +296,8 @@ data class VideoMetadata(
         if (irisFNumber.isFinite() && irisFNumber > 0) String.format(Locale.ROOT, "f/%.1f", irisFNumber) else null
     val lutLabel: String? get() = lutName.takeIf { it.isNotBlank() }
     val hasProductionMetadata: Boolean get() =
-        productionSceneLabel != null || productionTakeLabel != null || ndFilterLabel != null ||
-            irisLabel != null || lutLabel != null
+        productionReelLabel != null || productionSceneLabel != null || productionShotLabel != null ||
+            productionTakeLabel != null || ndFilterLabel != null || irisLabel != null || lutLabel != null
 
     val resolution: String get() = "$width x $height"
     /** True when the clip is 360°/spherical. */

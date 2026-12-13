@@ -197,7 +197,9 @@
     <string name="detail_section_audio">ऑडियो</string>
     <string name="detail_section_capture">कैप्चर</string>
     <string name="detail_section_production">प्रोडक्शन</string>
+    <string name="detail_field_reel">रील</string>
     <string name="detail_field_scene">दृश्य</string>
+    <string name="detail_field_shot">शॉट</string>
     <string name="detail_field_take">टेक</string>
     <string name="detail_field_nd_filter">ND फ़िल्टर</string>
     <string name="detail_field_iris">आइरिस</string>

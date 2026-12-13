@@ -1449,7 +1449,9 @@ public class VideoRepository: ObservableObject {
             gpsTrack: p.gpsTrack,
             gpsTrackDistanceM: p.gpsTrackDistanceM,
             production: ProductionMetadata(
+                reel: p.productionReel,
                 scene: p.productionScene,
+                shot: p.productionShot,
                 take: p.productionTake,
                 ndFilter: p.ndFilter,
                 irisFNumber: p.irisFNumber,

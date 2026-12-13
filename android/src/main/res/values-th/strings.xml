@@ -197,7 +197,9 @@
     <string name="detail_section_audio">เสียง</string>
     <string name="detail_section_capture">การถ่าย</string>
     <string name="detail_section_production">การผลิต</string>
+    <string name="detail_field_reel">ม้วน</string>
     <string name="detail_field_scene">ฉาก</string>
+    <string name="detail_field_shot">ช็อต</string>
     <string name="detail_field_take">เทค</string>
     <string name="detail_field_nd_filter">ฟิลเตอร์ ND</string>
     <string name="detail_field_iris">ไอริส</string>

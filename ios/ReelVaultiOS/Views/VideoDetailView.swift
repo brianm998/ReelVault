@@ -1352,8 +1352,14 @@ struct VideoMetadataSection: View {
     private func productionGroup(_ production: ProductionMetadata) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Production").font(.headline)
+            if let value = production.reel {
+                detailRow(String(localized: "Reel"), value)
+            }
             if let value = production.scene {
                 detailRow(String(localized: "Scene"), value)
+            }
+            if let value = production.shot {
+                detailRow(String(localized: "Shot"), value)
             }
             if let value = production.take {
                 detailRow(String(localized: "Take"), value)

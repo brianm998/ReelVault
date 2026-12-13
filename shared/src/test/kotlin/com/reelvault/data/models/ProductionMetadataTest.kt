@@ -33,6 +33,20 @@ class ProductionMetadataTest {
         }
     }
 
+    @Test fun reelAndShotEachShowTheProductionGroup() {
+        val reel = empty.copy(productionReel = "A001")
+        val shot = empty.copy(productionShot = "007B")
+        assertTrue(reel.hasProductionMetadata)
+        assertTrue(shot.hasProductionMetadata)
+        assertEquals("A001", reel.productionReelLabel)
+        assertEquals("007B", shot.productionShotLabel)
+
+        val blank = empty.copy(productionReel = " ", productionShot = "\t")
+        assertNull(blank.productionReelLabel)
+        assertNull(blank.productionShotLabel)
+        assertFalse(blank.hasProductionMetadata)
+    }
+
     @Test fun showsProductionGroupForEachField() {
         val scene = empty.copy(productionScene = "012A")
         val take = empty.copy(productionTake = "003")

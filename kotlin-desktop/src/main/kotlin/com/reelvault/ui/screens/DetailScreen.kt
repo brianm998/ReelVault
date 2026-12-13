@@ -395,8 +395,14 @@ fun DetailScreen(
                         expanded = productionExpanded.value,
                         onToggle = { productionExpanded.value = !productionExpanded.value },
                     ) {
+                        production.productionReelLabel?.let {
+                            MetadataItem(Strings["detail_field_reel"], it)
+                        }
                         production.productionSceneLabel?.let {
                             MetadataItem(Strings["detail_field_scene"], it)
+                        }
+                        production.productionShotLabel?.let {
+                            MetadataItem(Strings["detail_field_shot"], it)
                         }
                         production.productionTakeLabel?.let {
                             MetadataItem(Strings["detail_field_take"], it)
