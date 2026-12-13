@@ -443,8 +443,8 @@ pub struct SyncRunItem {
 
 /// Current schema version stored in `PRAGMA user_version`. 1 = baseline
 /// schema + column/index/trigger migrations; 2 = one-time backfills;
-/// 3 = index changes; 4 = embedded ICC profile name.
-const SCHEMA_VERSION: i64 = 4;
+/// 3 = index changes; 4 = embedded ICC profile name; 5 = production reel and shot.
+const SCHEMA_VERSION: i64 = 5;
 
 impl Database {
     /// Build a `Database` that already points at `path`. Callers should still
@@ -523,24 +523,11 @@ impl Database {
         Ok(())
     }
 
-    /// Schema setup + migrations on an already-open [`Connection`]. Used both
-    /// by [`Database::set_path`] (where we need this to run before swapping
-    /// paths) and by [`Database::initialize`].
-    fn initialize_conn(conn: &Connection) -> Result<()> {
-        let _ = conn.pragma_update(None, "journal_mode", "WAL");
-        let _ = conn.pragma_update(None, "synchronous", "NORMAL");
-        let _ = conn.pragma_update(None, "foreign_keys", "ON");
-
-        // Migration: add columns to existing tables. SQLite has no
-        // `ALTER TABLE ADD COLUMN IF NOT EXISTS`, so we try and ignore the
-        // "duplicate column" error.
-        //
-        // FROZEN BASELINE (schema v1): this list only runs when
-        // `user_version < 1`. Existing catalogs are already at v2+, so an entry
-        // added here would NEVER reach them. New schema work (columns, tables,
-        // indexes, triggers, backfills) must instead be a new
-        // `if current < N { ... }` step below, with `SCHEMA_VERSION` bumped to N.
-        let migrations: &[(&str, &str)] = &[
+    // FROZEN BASELINE (schema v1): runs only for `user_version < 1`.
+    // Add an `if current < N` step in `initialize_conn` and bump
+    // `SCHEMA_VERSION` for every new schema change.
+    fn v1_migrations() -> &'static [(&'static str, &'static str)] {
+        &[
             ("videos.group_id", "ALTER TABLE videos ADD COLUMN group_id TEXT"),
             // Per-member order within a stack (drag-to-reorder). 0 for every
             // pre-existing row, so members fall back to filename order until
@@ -840,10 +827,17 @@ impl Database {
   AFTER DELETE ON collection_members BEGIN
     UPDATE videos SET marks_rev = marks_rev + 1 WHERE id = OLD.video_id;
   END"),
-            // Embedded XMP Dynamic Media editorial identifiers.
-            ("metadata.production_reel", "ALTER TABLE metadata ADD COLUMN production_reel TEXT"),
-            ("metadata.production_shot", "ALTER TABLE metadata ADD COLUMN production_shot TEXT"),
-        ];
+        ]
+    }
+
+    /// Schema setup + migrations on an already-open [`Connection`]. Used both
+    /// by [`Database::set_path`] (where we need this to run before swapping
+    /// paths) and by [`Database::initialize`].
+    fn initialize_conn(conn: &Connection) -> Result<()> {
+        let _ = conn.pragma_update(None, "journal_mode", "WAL");
+        let _ = conn.pragma_update(None, "synchronous", "NORMAL");
+        let _ = conn.pragma_update(None, "foreign_keys", "ON");
+
         let backfills: &[(&str, &str)] = &[
             // Backfill: for catalogs whose single-column relation
             // pre-dates the junction table, mirror every (proxy,
@@ -892,17 +886,21 @@ impl Database {
         if current == SCHEMA_VERSION {
             return Ok(());
         }
-        if current < 1 {
-            tx.execute_batch(include_str!("../schema.sql"))
-                .map_err(|e| fail("schema.sql", e))?;
+        let apply_migrations = |migrations: &[(&str, &str)]| -> Result<()> {
             for (label, sql) in migrations {
                 match tx.execute(sql, []) {
                     Ok(_) => {}
-                    // Legacy catalogs may already have some columns.
+                    // SQLite has no ADD COLUMN IF NOT EXISTS.
                     Err(e) if e.to_string().contains("duplicate column") => {}
                     Err(e) => return Err(fail(label, e)),
                 }
             }
+            Ok(())
+        };
+        if current < 1 {
+            tx.execute_batch(include_str!("../schema.sql"))
+                .map_err(|e| fail("schema.sql", e))?;
+            apply_migrations(Self::v1_migrations())?;
         }
         if current < 2 {
             // Whole-table backfills: run once, not on every open.
@@ -926,6 +924,19 @@ impl Database {
         if current < 4 {
             tx.execute("ALTER TABLE metadata ADD COLUMN icc_profile_name TEXT", [])
                 .map_err(|e| fail("metadata.icc_profile_name", e))?;
+        }
+        if current < 5 {
+            // Catalogs created after #2607 already received these via v1.
+            apply_migrations(&[
+                (
+                    "metadata.production_reel",
+                    "ALTER TABLE metadata ADD COLUMN production_reel TEXT",
+                ),
+                (
+                    "metadata.production_shot",
+                    "ALTER TABLE metadata ADD COLUMN production_shot TEXT",
+                ),
+            ])?;
         }
         tx.pragma_update(None, "user_version", SCHEMA_VERSION)
             .map_err(|e| fail("user_version", e))?;
@@ -5429,13 +5440,30 @@ mod tests {
         let p = tmp.path().join("c.db");
         let db = Database::new_empty();
         db.set_path(&p).unwrap();
-        assert_eq!(user_version(&p), SCHEMA_VERSION);
+        assert_v5_metadata_schema(&p);
         // Re-open: marker row survives and nothing is re-run.
         let conn = Connection::open(&p).unwrap();
         conn.execute("CREATE TABLE reopen_marker (x)", []).unwrap();
         drop(conn);
         db.set_path(&p).unwrap();
         assert_eq!(user_version(&p), SCHEMA_VERSION);
+    }
+
+    fn assert_v5_metadata_schema(path: &Path) {
+        assert_eq!(user_version(path), 5);
+        Connection::open(path)
+            .unwrap()
+            .prepare("SELECT production_reel, production_shot, icc_profile_name FROM metadata")
+            .unwrap();
+    }
+
+    #[test]
+    fn v1_migration_list_is_frozen() {
+        assert_eq!(
+            Database::v1_migrations().len(),
+            87,
+            "The schema v1 migration list is frozen. Add an `if current < N` step instead."
+        );
     }
 
     #[test]
@@ -5448,8 +5476,12 @@ mod tests {
             .add_video("/lib/clip.mov", "clip.mov", None, None, None)
             .unwrap();
         let conn = Connection::open(&path).unwrap();
-        conn.execute("ALTER TABLE metadata DROP COLUMN icc_profile_name", [])
-            .unwrap();
+        conn.execute_batch(
+            "ALTER TABLE metadata DROP COLUMN icc_profile_name;
+             ALTER TABLE metadata DROP COLUMN production_reel;
+             ALTER TABLE metadata DROP COLUMN production_shot;",
+        )
+        .unwrap();
         conn.execute(
             "INSERT INTO metadata (video_id, duration_ms) VALUES (?1, 1000)",
             [&id],
@@ -5459,7 +5491,7 @@ mod tests {
         drop(conn);
 
         db.set_path(&path).unwrap();
-        assert_eq!(user_version(&path), 4);
+        assert_v5_metadata_schema(&path);
         let (duration, profile): (i64, Option<String>) = db
             .get_connection()
             .unwrap()
@@ -5470,6 +5502,58 @@ mod tests {
             )
             .unwrap();
         assert_eq!((duration, profile), (1000, None));
+    }
+
+    #[test]
+    fn production_reel_and_shot_migrate_v4_catalog() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("catalog.db");
+        let db = Database::new_empty();
+        db.set_path(&path).unwrap();
+        let conn = Connection::open(&path).unwrap();
+        conn.execute_batch(
+            "ALTER TABLE metadata DROP COLUMN production_reel;
+             ALTER TABLE metadata DROP COLUMN production_shot;",
+        )
+        .unwrap();
+        conn.pragma_update(None, "user_version", 4).unwrap();
+        drop(conn);
+
+        db.set_path(&path).unwrap();
+        assert_v5_metadata_schema(&path);
+    }
+
+    #[test]
+    fn production_reel_and_shot_survive_upgrade_if_already_present() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("catalog.db");
+        let db = Database::new_empty();
+        db.set_path(&path).unwrap();
+        let id = db
+            .add_video("/lib/clip.mov", "clip.mov", None, None, None)
+            .unwrap();
+        let conn = Connection::open(&path).unwrap();
+        conn.execute(
+            "INSERT INTO metadata (video_id, production_reel, production_shot)
+             VALUES (?1, '0007-A', '012B')",
+            [&id],
+        )
+        .unwrap();
+        conn.pragma_update(None, "user_version", 4).unwrap();
+        drop(conn);
+
+        db.set_path(&path).unwrap();
+        assert_v5_metadata_schema(&path);
+        let (reel, shot): (String, String) = db
+            .get_connection()
+            .unwrap()
+            .query_row(
+                "SELECT production_reel, production_shot FROM metadata WHERE video_id = ?1",
+                [&id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!((reel.as_str(), shot.as_str()), ("0007-A", "012B"));
     }
 
     #[test]

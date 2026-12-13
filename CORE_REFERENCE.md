@@ -199,7 +199,7 @@ cargo clippy
 4. Add supporting logic in appropriate module (db, metadata, etc.)
 
 ### Adding a New Database Table
-1. Add SQL to `schema.sql` (fresh catalogs) **and** a new versioned step in `initialize_conn` (`if current < N`, bump `SCHEMA_VERSION`) so existing catalogs get it
+1. Add the SQL in a new `if current < N` step in `Database::initialize_conn` and bump `SCHEMA_VERSION` to `N`. Both new and existing catalogs run this step. Keep `schema.sql` and the v1 migration list frozen.
 2. Add methods to `db.rs`
 3. Update error handling as needed
 
