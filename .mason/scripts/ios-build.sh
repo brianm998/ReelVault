@@ -13,7 +13,7 @@ export PROFILE="${PROFILE:-debug}"
 KEY="$(git rev-parse HEAD:core)-$(rustc -V | tr ' ' _)-$PROFILE"
 CACHE_ROOT="${XDG_CACHE_HOME:-$HOME/.cache}/reelvault-xcframework"
 ENTRY="$CACHE_ROOT/$KEY"
-KEEP=3
+KEEP=8  # several tasks run concurrently, each with its own core/ tree; 3 thrashed
 mkdir -p "$ROOT/ios/Frameworks" "$CACHE_ROOT"
 
 # The key names the committed core/ tree; uncommitted edits would make the build differ from it.
