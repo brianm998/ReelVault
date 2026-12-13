@@ -1,16 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 ReelVault Contributors
 
+use anyhow::Context;
 use clap::{Parser, Subcommand};
+use humansize::{format_size, BINARY};
+use prettytable::{Cell, Row, Table};
+use rusqlite::types::ValueRef;
+use serde::Serialize;
+use serde_json::{Map, Number, Value};
+use std::collections::BTreeMap;
+use std::io::{self, Write};
 use std::path::PathBuf;
+use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
-use humansize::{format_size, BINARY};
-use prettytable::{Table, Row, Cell};
 
-use reelvault_core::db::Database;
-use reelvault_core::metadata::MetadataExtractor;
+use reelvault_core::db::{Database, VideoRecord};
 use reelvault_core::indexing::{IndexingEngine, ScanConfig};
+use reelvault_core::metadata::MetadataExtractor;
 use reelvault_core::post_index;
 use reelvault_core::search::SearchEngine;
 
@@ -23,6 +30,10 @@ struct Cli {
 
     #[arg(global = true, long, default_value = "")]
     db_path: String,
+
+    /// Emit JSON for list, meta, search, and stats. Other subcommands ignore this flag.
+    #[arg(long, global = true)]
+    json: bool,
 }
 
 #[derive(Subcommand)]
@@ -147,20 +158,80 @@ enum Commands {
     },
 }
 
+#[derive(Serialize)]
+struct ListVideo<'a> {
+    id: &'a str,
+    filename: &'a str,
+    file_size_bytes: Option<i64>,
+    indexed_at: i64,
+}
+
+#[derive(Serialize)]
+struct SearchVideo<'a> {
+    id: &'a str,
+    filename: &'a str,
+    path: &'a str,
+}
+
+#[derive(Serialize)]
+struct VideoMetadata {
+    id: String,
+    filename: String,
+    path: String,
+    file_size_bytes: Option<i64>,
+    hash: Option<String>,
+    is_online: bool,
+    indexed_at: i64,
+    tags: Vec<String>,
+    #[serde(flatten)]
+    metadata: Map<String, Value>,
+}
+
+#[derive(Default, Serialize)]
+struct CatalogStats {
+    total_videos: i64,
+    total_tags: usize,
+    total_collections: usize,
+    library_locations: usize,
+    library_size_bytes: i64,
+    codec_distribution: BTreeMap<String, i64>,
+    resolution_distribution: BTreeMap<String, i64>,
+}
+
+#[derive(Serialize)]
+struct JsonError<'a> {
+    error: &'a str,
+}
+
+fn print_json(value: &impl Serialize) -> anyhow::Result<()> {
+    let document = serde_json::to_string(value)?;
+    writeln!(io::stdout().lock(), "{document}")?;
+    Ok(())
+}
+
 #[tokio::main]
-async fn main() -> anyhow::Result<()> {
+async fn main() -> anyhow::Result<ExitCode> {
     // Select the rustls crypto provider before any TLS work. A scan's
     // post-index sensor fetch (reqwest) builds a rustls 0.23 ClientConfig, which
     // panics unless a provider is installed (both aws-lc-rs and ring are in the
     // tree, so auto-selection can't pick one). See `install_crypto_provider`.
     reelvault_core::install_crypto_provider();
 
-    // Initialize logging
-    tracing_subscriber::fmt()
-        .with_max_level(tracing::Level::INFO)
-        .init();
-
     let cli = Cli::parse();
+    let json = cli.json
+        && matches!(
+            cli.command,
+            Commands::List { .. }
+                | Commands::Meta { .. }
+                | Commands::Search { .. }
+                | Commands::Stats
+        );
+    let logging = tracing_subscriber::fmt().with_max_level(tracing::Level::INFO);
+    if json {
+        logging.with_writer(io::stderr).init();
+    } else {
+        logging.init();
+    }
 
     // Get database path
     let db_path = if !cli.db_path.is_empty() {
@@ -169,8 +240,10 @@ async fn main() -> anyhow::Result<()> {
         get_default_db_path()?
     };
 
-    println!("📚 ReelVault CLI v{}", env!("CARGO_PKG_VERSION"));
-    println!("Database: {}\n", db_path.display());
+    if !json {
+        println!("📚 ReelVault CLI v{}", env!("CARGO_PKG_VERSION"));
+        println!("Database: {}\n", db_path.display());
+    }
 
     // Initialize database. Wrapped in `Arc` so scan-related commands
     // can hand a clone to the post-index worker pool inside
@@ -181,13 +254,13 @@ async fn main() -> anyhow::Result<()> {
 
     match cli.command {
         Commands::Scan { path, recursive } => cmd_scan(Arc::clone(&db), &path, recursive).await?,
-        Commands::List { limit, offset } => cmd_list(&db, limit, offset).await?,
-        Commands::Meta { video_id } => cmd_meta(&db, &video_id).await?,
-        Commands::Search { query, limit } => cmd_search(&db, &query, limit).await?,
+        Commands::List { limit, offset } => cmd_list(&db, limit, offset, json).await?,
+        Commands::Meta { video_id } => return cmd_meta(&db, &video_id, json).await,
+        Commands::Search { query, limit } => cmd_search(&db, &query, limit, json).await?,
         Commands::Extract { file } => cmd_extract(&file)?,
         Commands::RefreshMetadata { under } => cmd_refresh_metadata(Arc::clone(&db), &under)?,
         Commands::Thumbnail { file, output } => cmd_thumbnail(&file, &output)?,
-        Commands::Stats => cmd_stats(&db).await?,
+        Commands::Stats => cmd_stats(&db, json).await?,
         Commands::AddLib { path, recursive } => cmd_add_lib(&db, &path, recursive).await?,
         Commands::ListLib => cmd_list_lib(&db).await?,
         Commands::CreateTag { name, color } => cmd_create_tag(&db, &name, color.as_deref()).await?,
@@ -196,7 +269,7 @@ async fn main() -> anyhow::Result<()> {
         Commands::Bench { path } => cmd_bench(Arc::clone(&db), &path).await?,
     }
 
-    Ok(())
+    Ok(ExitCode::SUCCESS)
 }
 
 async fn cmd_scan(
@@ -239,8 +312,21 @@ async fn cmd_scan(
     Ok(())
 }
 
-async fn cmd_list(db: &Database, limit: i64, offset: i64) -> anyhow::Result<()> {
+async fn cmd_list(db: &Database, limit: i64, offset: i64, json: bool) -> anyhow::Result<()> {
     let (videos, total) = db.list_videos(limit, offset)?;
+
+    if json {
+        let rows: Vec<_> = videos
+            .iter()
+            .map(|video| ListVideo {
+                id: &video.id,
+                filename: &video.filename,
+                file_size_bytes: video.file_size_bytes,
+                indexed_at: video.indexed_at,
+            })
+            .collect();
+        return print_json(&rows);
+    }
 
     let mut table = Table::new();
     table.add_row(Row::new(vec![
@@ -278,8 +364,50 @@ async fn cmd_list(db: &Database, limit: i64, offset: i64) -> anyhow::Result<()> 
     Ok(())
 }
 
-async fn cmd_meta(db: &Database, video_id: &str) -> anyhow::Result<()> {
+fn print_json_metadata(db: &Database, video: VideoRecord) -> anyhow::Result<()> {
+    let tags = db.get_video_tags(&video.id)?;
+    let conn = db.get_connection()?;
+    let mut stmt = conn.prepare(
+        "SELECT m.* FROM videos v LEFT JOIN metadata m ON m.video_id = v.id WHERE v.id = ?",
+    )?;
+    // Use the live schema so this includes columns added by migrations.
+    let columns: Vec<_> = stmt.column_names().map(str::to_owned).collect();
+    let mut rows = stmt.query([&video.id])?;
+    let row = rows.next()?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
+    let metadata = columns
+        .into_iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let value = match row.get_ref(index)? {
+                ValueRef::Null => Value::Null,
+                ValueRef::Integer(number) => Value::from(number),
+                ValueRef::Real(number) => {
+                    Value::Number(Number::from_f64(number).with_context(|| {
+                        format!("Metadata column `{name}` contains a non-finite REAL value")
+                    })?)
+                }
+                ValueRef::Text(_) => Value::from(row.get::<_, String>(index)?),
+                ValueRef::Blob(bytes) => Value::from(bytes),
+            };
+            Ok((name, value))
+        })
+        .collect::<anyhow::Result<Map<String, Value>>>()?;
+    print_json(&VideoMetadata {
+        id: video.id,
+        filename: video.filename,
+        path: video.path,
+        file_size_bytes: video.file_size_bytes,
+        hash: video.hash,
+        is_online: video.is_online != 0,
+        indexed_at: video.indexed_at,
+        tags,
+        metadata,
+    })
+}
+
+async fn cmd_meta(db: &Database, video_id: &str, json: bool) -> anyhow::Result<ExitCode> {
     match db.get_video(video_id)? {
+        Some(video) if json => print_json_metadata(db, video)?,
         Some(video) => {
             println!("📹 Video: {}\n", video.filename);
             println!("  ID:       {}", video.id);
@@ -330,17 +458,37 @@ async fn cmd_meta(db: &Database, video_id: &str) -> anyhow::Result<()> {
             }
         }
         None => {
-            println!("❌ Video not found: {}", video_id);
+            let message = format!("Video not found: {video_id}");
+            if json {
+                print_json(&JsonError { error: &message })?;
+            } else {
+                println!("❌ {message}");
+            }
+            return Ok(ExitCode::FAILURE);
         }
     }
 
-    Ok(())
+    Ok(ExitCode::SUCCESS)
 }
 
-async fn cmd_search(db: &Database, query: &str, limit: i64) -> anyhow::Result<()> {
-    println!("🔎 Searching for: \"{}\"\n", query);
+async fn cmd_search(db: &Database, query: &str, limit: i64, json: bool) -> anyhow::Result<()> {
+    if !json {
+        println!("🔎 Searching for: \"{}\"\n", query);
+    }
 
     let (results, total) = SearchEngine::search(db, query, limit, 0, &[])?;
+
+    if json {
+        let rows: Vec<_> = results
+            .iter()
+            .map(|result| SearchVideo {
+                id: &result.video_id,
+                filename: &result.filename,
+                path: &result.path,
+            })
+            .collect();
+        return print_json(&rows);
+    }
 
     if results.is_empty() {
         println!("No results found.");
@@ -504,80 +652,103 @@ fn cmd_thumbnail(_file: &std::path::Path, _output: &std::path::Path) -> anyhow::
     Ok(())
 }
 
-async fn cmd_stats(db: &Database) -> anyhow::Result<()> {
+async fn cmd_stats(db: &Database, json: bool) -> anyhow::Result<()> {
     let (_videos, total_videos) = db.list_videos(1, 0)?;
-    let tags = db.list_tags()?;
-    let collections = db.list_collections()?;
-    let locations = db.list_library_locations()?;
+    let mut stats = CatalogStats {
+        total_videos,
+        total_tags: db.list_tags()?.len(),
+        total_collections: db.list_collections()?.len(),
+        library_locations: db.list_library_locations()?.len(),
+        ..CatalogStats::default()
+    };
 
-    println!("📊 Database Statistics:\n");
+    if !json {
+        print_stats_table(&stats);
+    }
 
-    let mut stats_table = Table::new();
-    stats_table.add_row(Row::new(vec![Cell::new("Metric"), Cell::new("Value")]));
-    stats_table.add_row(Row::new(vec![
-        Cell::new("Total Videos"),
-        Cell::new(&total_videos.to_string()),
-    ]));
-    stats_table.add_row(Row::new(vec![
-        Cell::new("Total Tags"),
-        Cell::new(&tags.len().to_string()),
-    ]));
-    stats_table.add_row(Row::new(vec![
-        Cell::new("Total Collections"),
-        Cell::new(&collections.len().to_string()),
-    ]));
-    stats_table.add_row(Row::new(vec![
-        Cell::new("Library Locations"),
-        Cell::new(&locations.len().to_string()),
-    ]));
-
-    stats_table.printstd();
-
-    if total_videos > 0 {
-        // Calculate total size
+    if stats.total_videos > 0 {
         let conn = db.get_connection()?;
-        let total_size: i64 = conn
-            .query_row("SELECT COALESCE(SUM(file_size_bytes), 0) FROM videos", [], |row| {
-                row.get(0)
-            })
-            .unwrap_or(0);
-
-        println!("\nLibrary Size: {}", format_size(total_size as u64, BINARY));
-
-        // Get codec distribution
-        let mut codec_stmt = conn
-            .prepare("SELECT codec_video, COUNT(*) FROM metadata WHERE codec_video IS NOT NULL GROUP BY codec_video")?;
-
-        let codecs: Vec<(String, i64)> = codec_stmt
-            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-            .collect::<std::result::Result<_, _>>()?;
-
-        if !codecs.is_empty() {
-            println!("\nCodec Distribution:");
-            for (codec, count) in codecs {
-                println!("  {}: {}", codec, count);
-            }
+        let total_size = conn.query_row(
+            "SELECT COALESCE(SUM(file_size_bytes), 0) FROM videos",
+            [],
+            |row| row.get::<_, i64>(0),
+        );
+        if json {
+            stats.library_size_bytes = total_size?;
+        } else {
+            println!(
+                "\nLibrary Size: {}",
+                format_size(total_size.unwrap_or(0) as u64, BINARY)
+            );
         }
 
-        // Get resolution distribution
-        let mut res_stmt = conn
-            .prepare(
-                "SELECT width || 'x' || height as res, COUNT(*) FROM metadata GROUP BY width, height ORDER BY width DESC LIMIT 10"
-            )?;
+        let codecs = stats_distribution(
+            &conn,
+            "SELECT codec_video, COUNT(*) FROM metadata WHERE codec_video IS NOT NULL GROUP BY codec_video",
+        )?;
+        if !json {
+            print_distribution("Codec Distribution", &codecs);
+        }
 
-        let resolutions: Vec<(String, i64)> = res_stmt
-            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
-            .collect::<std::result::Result<_, _>>()?;
+        let where_clause = if json {
+            "WHERE width IS NOT NULL AND height IS NOT NULL"
+        } else {
+            ""
+        };
+        let resolutions = stats_distribution(
+            &conn,
+            &format!(
+                "SELECT width || 'x' || height as res, COUNT(*) FROM metadata {where_clause}
+                 GROUP BY width, height ORDER BY width DESC LIMIT 10"
+            ),
+        )?;
 
-        if !resolutions.is_empty() {
-            println!("\nResolution Distribution:");
-            for (res, count) in resolutions {
-                println!("  {}: {}", res, count);
-            }
+        if json {
+            stats.codec_distribution = codecs.into_iter().collect();
+            stats.resolution_distribution = resolutions.into_iter().collect();
+        } else {
+            print_distribution("Resolution Distribution", &resolutions);
         }
     }
 
+    if json {
+        print_json(&stats)?;
+    }
     Ok(())
+}
+
+fn print_stats_table(stats: &CatalogStats) {
+    println!("📊 Database Statistics:\n");
+
+    let mut table = Table::new();
+    table.add_row(Row::new(vec![Cell::new("Metric"), Cell::new("Value")]));
+    for (label, value) in [
+        ("Total Videos", stats.total_videos.to_string()),
+        ("Total Tags", stats.total_tags.to_string()),
+        ("Total Collections", stats.total_collections.to_string()),
+        ("Library Locations", stats.library_locations.to_string()),
+    ] {
+        table.add_row(Row::new(vec![Cell::new(label), Cell::new(&value)]));
+    }
+    table.printstd();
+}
+
+fn stats_distribution(
+    conn: &rusqlite::Connection,
+    sql: &str,
+) -> rusqlite::Result<Vec<(String, i64)>> {
+    let mut stmt = conn.prepare(sql)?;
+    let rows = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?;
+    rows.collect()
+}
+
+fn print_distribution(title: &str, rows: &[(String, i64)]) {
+    if !rows.is_empty() {
+        println!("\n{title}:");
+        for (label, count) in rows {
+            println!("  {label}: {count}");
+        }
+    }
 }
 
 async fn cmd_add_lib(
