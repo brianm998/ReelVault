@@ -237,6 +237,7 @@
     <string name="detail_value_yes">Ano</string>
     <string name="detail_field_color_space">Barevný prostor</string>
     <string name="detail_field_dynamic_range">Dynamický rozsah</string>
+    <string name="detail_field_icc_profile">Barevný profil</string>
     <string name="detail_field_capture_rate">Snímkovací frekvence záznamu</string>
     <string name="detail_field_timecode">Časový kód</string>
     <string name="detail_field_bit_depth">Bitová hloubka</string>

@@ -7,18 +7,18 @@ use reelvault_core::service::reelvault::reel_vault_server::ReelVault;
 use reelvault_core::service::reelvault::*;
 use tonic::{Code, Request};
 
+fn atom(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+    let mut bytes = u32::try_from(payload.len() + 8)
+        .unwrap()
+        .to_be_bytes()
+        .to_vec();
+    bytes.extend_from_slice(kind);
+    bytes.extend_from_slice(payload);
+    bytes
+}
+
 #[tokio::test]
 async fn production_reel_and_shot_round_trip() {
-    fn atom(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
-        let mut bytes = u32::try_from(payload.len() + 8)
-            .unwrap()
-            .to_be_bytes()
-            .to_vec();
-        bytes.extend_from_slice(kind);
-        bytes.extend_from_slice(payload);
-        bytes
-    }
-
     let h = Harness::new().await;
     let path = h.dir.path().join("slate.mov");
     let video_id = h
@@ -69,6 +69,67 @@ async fn production_reel_and_shot_round_trip() {
         assert_eq!(metadata.production_reel, reel);
         assert_eq!(metadata.production_shot, shot);
         assert_eq!(metadata.production_scene, "01");
+    }
+}
+
+#[tokio::test]
+async fn icc_profile_name_round_trip() {
+    let h = Harness::new().await;
+    let path = h.dir.path().join("profile.MOV");
+    let video_id =
+        h.db.add_video(path.to_str().unwrap(), "profile.MOV", None, None, None)
+            .unwrap();
+    let probe: FFProbeOutput = serde_json::from_str(
+        r#"{"streams":[{"codec_type":"video","codec_name":"h264","color_transfer":"bt709"}],
+            "format":{"duration":"1.0","bit_rate":"1000"}}"#,
+    )
+    .unwrap();
+
+    let unprobed = h
+        .svc
+        .get_metadata(Request::new(GetMetadataRequest {
+            video_id: video_id.clone(),
+        }))
+        .await
+        .unwrap()
+        .into_inner();
+    assert!(unprobed.icc_profile_name.is_empty());
+
+    let mut profile = vec![0; 144];
+    let desc = b"desc\0\0\0\0\0\0\0\x0bDisplay P3\0";
+    profile[..4].copy_from_slice(&((144 + desc.len()) as u32).to_be_bytes());
+    profile[8] = 2;
+    profile[36..40].copy_from_slice(b"acsp");
+    profile[128..132].copy_from_slice(&1_u32.to_be_bytes());
+    profile[132..136].copy_from_slice(b"desc");
+    profile[136..140].copy_from_slice(&144_u32.to_be_bytes());
+    profile[140..144].copy_from_slice(&(desc.len() as u32).to_be_bytes());
+    profile.extend_from_slice(desc);
+    let colour = atom(b"colr", &[b"prof".as_slice(), &profile].concat());
+    for (children, expected) in [(colour.as_slice(), "Display P3"), (&[][..], "")] {
+        let entry = atom(b"avc1", &[&[0; 78], children].concat());
+        let stsd = atom(
+            b"stsd",
+            &[b"\0\0\0\0\0\0\0\x01".as_slice(), &entry].concat(),
+        );
+        let handler = atom(b"hdlr", b"\0\0\0\0mhlrvide");
+        let minf = atom(b"minf", &atom(b"stbl", &stsd));
+        let media = atom(b"mdia", &[handler, minf].concat());
+        let mov = atom(b"moov", &atom(b"trak", &media));
+
+        std::fs::write(&path, &mov).unwrap();
+        MetadataExtractor::store_metadata(&h.db, &video_id, &path, &probe, mov.len() as i64)
+            .unwrap();
+        let metadata = h
+            .svc
+            .get_metadata(Request::new(GetMetadataRequest {
+                video_id: video_id.clone(),
+            }))
+            .await
+            .unwrap()
+            .into_inner();
+        assert_eq!(metadata.icc_profile_name, expected);
+        assert_eq!(metadata.color_transfer, "bt709");
     }
 }
 

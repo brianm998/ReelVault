@@ -1210,6 +1210,12 @@ public nonisolated struct Reelvault_VideoMetadata: @unchecked Sendable {
     set {_uniqueStorage()._productionShot = newValue}
   }
 
+  /// Description from the embedded ICC profile on the first video track.
+  public var iccProfileName: String {
+    get {_storage._iccProfileName}
+    set {_uniqueStorage()._iccProfileName = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -4362,7 +4368,7 @@ nonisolated extension Reelvault_GetMetadataRequest: SwiftProtobuf.Message, Swift
 
 nonisolated extension Reelvault_VideoMetadata: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
   public static let protoMessageName: String = _protobuf_package + ".VideoMetadata"
-  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}filename\0\u{1}path\0\u{3}size_bytes\0\u{3}duration_ms\0\u{1}width\0\u{1}height\0\u{1}fps\0\u{1}bitrate\0\u{3}codec_video\0\u{3}color_space\0\u{1}hdr\0\u{3}codec_audio\0\u{3}audio_channels\0\u{3}audio_sample_rate\0\u{3}creation_date\0\u{3}modification_date\0\u{3}indexed_at\0\u{3}camera_model\0\u{3}lens_model\0\u{3}gps_latitude\0\u{3}gps_longitude\0\u{3}gps_altitude\0\u{1}tags\0\u{1}collections\0\u{1}notes\0\u{3}volume_id\0\u{3}is_online\0\u{1}rating\0\u{3}color_label\0\u{3}camera_display_name\0\u{1}iso\0\u{1}aperture\0\u{3}exposure_time_s\0\u{3}focal_length_mm\0\u{3}exposure_mode\0\u{3}exposure_program\0\u{3}white_balance\0\u{3}full_resolution\0\u{3}frame_count\0\u{3}color_transfer\0\u{3}color_primaries\0\u{3}dynamic_range\0\u{1}timecode\0\u{3}capture_fps\0\u{3}bit_depth\0\u{3}audio_bit_depth\0\u{3}audio_language\0\u{3}audio_track_count\0\u{1}spatial\0\u{1}projection\0\u{3}gps_track\0\u{3}gps_track_distance_m\0\u{3}accel_magnitude\0\u{3}gyro_magnitude\0\u{1}description\0\u{1}creator\0\u{1}rights\0\u{1}keywords\0\u{1}headline\0\u{3}chapter_count\0\u{3}chapters_json\0\u{3}subtitle_tracks\0\u{3}dolby_vision_profile\0\u{3}production_scene\0\u{3}production_take\0\u{3}nd_filter\0\u{3}iris_f_number\0\u{3}lut_name\0\u{3}spatial_initial_heading\0\u{3}spatial_initial_pitch\0\u{3}spatial_initial_roll\0\u{3}stereo_mode\0\u{3}ambisonics_channel_order\0\u{3}production_reel\0\u{3}production_shot\0")
+  public static let _protobuf_nameMap = SwiftProtobuf._NameMap(bytecode: "\0\u{1}id\0\u{1}filename\0\u{1}path\0\u{3}size_bytes\0\u{3}duration_ms\0\u{1}width\0\u{1}height\0\u{1}fps\0\u{1}bitrate\0\u{3}codec_video\0\u{3}color_space\0\u{1}hdr\0\u{3}codec_audio\0\u{3}audio_channels\0\u{3}audio_sample_rate\0\u{3}creation_date\0\u{3}modification_date\0\u{3}indexed_at\0\u{3}camera_model\0\u{3}lens_model\0\u{3}gps_latitude\0\u{3}gps_longitude\0\u{3}gps_altitude\0\u{1}tags\0\u{1}collections\0\u{1}notes\0\u{3}volume_id\0\u{3}is_online\0\u{1}rating\0\u{3}color_label\0\u{3}camera_display_name\0\u{1}iso\0\u{1}aperture\0\u{3}exposure_time_s\0\u{3}focal_length_mm\0\u{3}exposure_mode\0\u{3}exposure_program\0\u{3}white_balance\0\u{3}full_resolution\0\u{3}frame_count\0\u{3}color_transfer\0\u{3}color_primaries\0\u{3}dynamic_range\0\u{1}timecode\0\u{3}capture_fps\0\u{3}bit_depth\0\u{3}audio_bit_depth\0\u{3}audio_language\0\u{3}audio_track_count\0\u{1}spatial\0\u{1}projection\0\u{3}gps_track\0\u{3}gps_track_distance_m\0\u{3}accel_magnitude\0\u{3}gyro_magnitude\0\u{1}description\0\u{1}creator\0\u{1}rights\0\u{1}keywords\0\u{1}headline\0\u{3}chapter_count\0\u{3}chapters_json\0\u{3}subtitle_tracks\0\u{3}dolby_vision_profile\0\u{3}production_scene\0\u{3}production_take\0\u{3}nd_filter\0\u{3}iris_f_number\0\u{3}lut_name\0\u{3}spatial_initial_heading\0\u{3}spatial_initial_pitch\0\u{3}spatial_initial_roll\0\u{3}stereo_mode\0\u{3}ambisonics_channel_order\0\u{3}production_reel\0\u{3}production_shot\0\u{3}icc_profile_name\0")
 
   fileprivate class _StorageClass {
     var _id: String = String()
@@ -4441,6 +4447,7 @@ nonisolated extension Reelvault_VideoMetadata: SwiftProtobuf.Message, SwiftProto
     var _ambisonicsChannelOrder: String = String()
     var _productionReel: String = String()
     var _productionShot: String = String()
+    var _iccProfileName: String = String()
 
       // This property is used as the initial default value for new instances of the type.
       // The type itself is protecting the reference to its storage via CoW semantics.
@@ -4527,6 +4534,7 @@ nonisolated extension Reelvault_VideoMetadata: SwiftProtobuf.Message, SwiftProto
       _ambisonicsChannelOrder = source._ambisonicsChannelOrder
       _productionReel = source._productionReel
       _productionShot = source._productionShot
+      _iccProfileName = source._iccProfileName
     }
   }
 
@@ -4621,6 +4629,7 @@ nonisolated extension Reelvault_VideoMetadata: SwiftProtobuf.Message, SwiftProto
         case 74: try { try decoder.decodeSingularStringField(value: &_storage._ambisonicsChannelOrder) }()
         case 75: try { try decoder.decodeSingularStringField(value: &_storage._productionReel) }()
         case 76: try { try decoder.decodeSingularStringField(value: &_storage._productionShot) }()
+        case 77: try { try decoder.decodeSingularStringField(value: &_storage._iccProfileName) }()
         default: break
         }
       }
@@ -4857,6 +4866,9 @@ nonisolated extension Reelvault_VideoMetadata: SwiftProtobuf.Message, SwiftProto
       if !_storage._productionShot.isEmpty {
         try visitor.visitSingularStringField(value: _storage._productionShot, fieldNumber: 76)
       }
+      if !_storage._iccProfileName.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._iccProfileName, fieldNumber: 77)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -4942,6 +4954,7 @@ nonisolated extension Reelvault_VideoMetadata: SwiftProtobuf.Message, SwiftProto
         if _storage._ambisonicsChannelOrder != rhs_storage._ambisonicsChannelOrder {return false}
         if _storage._productionReel != rhs_storage._productionReel {return false}
         if _storage._productionShot != rhs_storage._productionShot {return false}
+        if _storage._iccProfileName != rhs_storage._iccProfileName {return false}
         return true
       }
       if !storagesAreEqual {return false}

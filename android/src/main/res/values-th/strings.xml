@@ -223,6 +223,7 @@
     <string name="detail_value_yes">ใช่</string>
     <string name="detail_field_color_space">พื้นที่สี</string>
     <string name="detail_field_dynamic_range">ช่วงไดนามิก</string>
+    <string name="detail_field_icc_profile">โปรไฟล์สี</string>
     <string name="detail_field_capture_rate">อัตราการบันทึกภาพ</string>
     <string name="detail_field_timecode">ไทม์โค้ด</string>
     <string name="detail_field_bit_depth">ความลึกบิต</string>

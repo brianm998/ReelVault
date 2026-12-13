@@ -231,6 +231,7 @@
     <string name="detail_value_yes">ہاں</string>
     <string name="detail_field_color_space">کلر اسپیس</string>
     <string name="detail_field_dynamic_range">ڈائنامک رینج</string>
+    <string name="detail_field_icc_profile">کلر پروفائل</string>
     <string name="detail_field_capture_rate">Capture Rate</string>
     <string name="detail_field_timecode">ٹائم کوڈ</string>
     <string name="detail_field_bit_depth">Bit Depth</string>

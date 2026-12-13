@@ -231,6 +231,7 @@
     <string name="detail_value_yes">Yes</string>
     <string name="detail_field_color_space">Color Space</string>
     <string name="detail_field_dynamic_range">Dynamic Range</string>
+    <string name="detail_field_icc_profile">Color profile</string>
     <string name="detail_field_capture_rate">Capture Rate</string>
     <string name="detail_field_timecode">Timecode</string>
     <string name="detail_field_bit_depth">Bit Depth</string>

@@ -237,6 +237,7 @@
     <string name="detail_value_yes">Да</string>
     <string name="detail_field_color_space">Цветовое пространство</string>
     <string name="detail_field_dynamic_range">Динамический диапазон</string>
+    <string name="detail_field_icc_profile">Цветовой профиль</string>
     <string name="detail_field_capture_rate">Частота съёмки</string>
     <string name="detail_field_timecode">Тайм-код</string>
     <string name="detail_field_bit_depth">Битовая глубина</string>

@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Ya</string>
     <string name="detail_field_color_space">Ruang warna</string>
     <string name="detail_field_dynamic_range">Rentang Dinamis</string>
+    <string name="detail_field_icc_profile">Profil warna</string>
     <string name="detail_field_capture_rate">Laju Perekaman</string>
     <string name="detail_field_timecode">Kode Waktu</string>
     <string name="detail_field_bit_depth">Kedalaman Bit</string>

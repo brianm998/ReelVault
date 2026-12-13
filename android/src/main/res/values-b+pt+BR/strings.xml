@@ -264,6 +264,7 @@
     <!-- "Color space" → kit corpus: "Espaço de cor" -->
     <string name="detail_field_color_space">Espaço de cor</string>
     <string name="detail_field_dynamic_range">Faixa dinâmica</string>
+    <string name="detail_field_icc_profile">Perfil de cor</string>
     <string name="detail_field_capture_rate">Taxa de captura</string>
     <string name="detail_field_timecode">Timecode</string>
     <string name="detail_field_bit_depth">Profundidade de bits</string>

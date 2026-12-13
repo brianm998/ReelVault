@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Ja</string>
     <string name="detail_field_color_space">Farbraum</string>
     <string name="detail_field_dynamic_range">Dynamikumfang</string>
+    <string name="detail_field_icc_profile">Farbprofil</string>
     <string name="detail_field_capture_rate">Aufnahmebildrate</string>
     <string name="detail_field_timecode">Timecode</string>
     <string name="detail_field_bit_depth">Bittiefe</string>

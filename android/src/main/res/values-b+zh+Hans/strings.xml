@@ -223,6 +223,7 @@
     <string name="detail_value_yes">是</string>
     <string name="detail_field_color_space">色彩空间</string>
     <string name="detail_field_dynamic_range">动态范围</string>
+    <string name="detail_field_icc_profile">色彩配置文件</string>
     <string name="detail_field_capture_rate">拍摄帧率</string>
     <string name="detail_field_timecode">时间码</string>
     <string name="detail_field_bit_depth">位深度</string>

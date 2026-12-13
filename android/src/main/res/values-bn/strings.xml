@@ -231,6 +231,7 @@
     <string name="detail_value_yes">হ্যাঁ</string>
     <string name="detail_field_color_space">রঙের স্থান</string>
     <string name="detail_field_dynamic_range">ডায়নামিক রেঞ্জ</string>
+    <string name="detail_field_icc_profile">রঙের প্রোফাইল</string>
     <string name="detail_field_capture_rate">ক্যাপচার রেট</string>
     <string name="detail_field_timecode">টাইমকোড</string>
     <string name="detail_field_bit_depth">বিট গভীরতা</string>

@@ -1456,7 +1456,8 @@ public class VideoRepository: ObservableObject {
                 ndFilter: p.ndFilter,
                 irisFNumber: p.irisFNumber,
                 lutName: p.lutName
-            )
+            ),
+            iccProfileName: p.iccProfileName
         )
     }
 

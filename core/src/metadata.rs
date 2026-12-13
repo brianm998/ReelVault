@@ -473,6 +473,11 @@ impl MetadataExtractor {
             .or_else(|| audio_stream
                 .and_then(|s| s.tags.as_ref().and_then(|t| t.get("ambisonics_mode").cloned())));
 
+        let icc_profile_name = match ext.as_deref() {
+            Some("mp4" | "mov") => crate::quicktime::read_icc_profile_name(video_path),
+            _ => None,
+        };
+
         // Color space + HDR. ffprobe reports the transfer characteristic on the
         // video stream; an HDR EOTF (PQ/HLG/DCI) is what makes a clip HDR — both
         // the FX3 ProRes and the iPhone 16 Pro (HLG) footage land here, where
@@ -528,8 +533,8 @@ impl MetadataExtractor {
               description, creator, rights, keywords, headline, chapter_count, chapters_json, subtitle_tracks, dolby_vision_profile,
               production_scene, production_take, nd_filter, iris_f_number, lut_name,
               spatial_initial_heading, spatial_initial_pitch, spatial_initial_roll, stereo_mode, ambisonics_channel_order, metadata_json,
-              production_reel, production_shot)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+              production_reel, production_shot, icc_profile_name)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT(video_id) DO UPDATE SET
              duration_ms=excluded.duration_ms,
              frame_count=excluded.frame_count,
@@ -588,6 +593,7 @@ impl MetadataExtractor {
              production_take=excluded.production_take,
              production_reel=excluded.production_reel,
              production_shot=excluded.production_shot,
+             icc_profile_name=excluded.icc_profile_name,
              nd_filter=excluded.nd_filter,
              iris_f_number=excluded.iris_f_number,
              lut_name=excluded.lut_name,
@@ -666,6 +672,7 @@ impl MetadataExtractor {
                 metadata_json,
                 production_reel,
                 production_shot,
+                icc_profile_name,
             ],
         )
         .map_err(|e| ReelVaultError::DatabaseError(e.to_string()))?;

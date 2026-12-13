@@ -331,6 +331,9 @@ private fun DetailContent(
                 metadata.gpsTrackDistanceLabel?.let { MetadataRow(stringResource(R.string.detail_field_gps_track), it) }
                 if (metadata.colorSpace.isNotEmpty()) MetadataRow(stringResource(R.string.detail_field_color_space), metadata.colorSpace)
                 if (metadata.dynamicRange.isNotEmpty()) MetadataRow(stringResource(R.string.detail_field_dynamic_range), metadata.dynamicRange)
+                metadata.iccProfileLabel?.let {
+                    MetadataRow(stringResource(R.string.detail_field_icc_profile), it)
+                }
                 metadata.slowMotionLabel?.let { MetadataRow(stringResource(R.string.detail_field_capture_rate), it) }
                 if (metadata.timecode.isNotEmpty()) MetadataRow(stringResource(R.string.detail_field_timecode), metadata.timecode)
                 when (metadata.fullResolution) {

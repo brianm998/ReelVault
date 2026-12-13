@@ -234,6 +234,9 @@ struct DetailView: View {
                 if !metadata.dynamicRange.isEmpty {
                     MetadataItemView(label: "Dynamic Range", value: metadata.dynamicRange)
                 }
+                if let value = metadata.iccProfileLabel {
+                    MetadataItemView(label: ResourceBundle.localizedString("Color profile"), value: value)
+                }
                 if let slowmo = metadata.slowMotionLabel {
                     MetadataItemView(label: "Capture Rate", value: slowmo)
                 }

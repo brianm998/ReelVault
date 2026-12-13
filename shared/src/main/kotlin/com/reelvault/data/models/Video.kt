@@ -286,7 +286,10 @@ data class VideoMetadata(
     val ambisonicsChannelOrder: String = "",
     val productionReel: String = "",
     val productionShot: String = "",
+    val iccProfileName: String = "",
 ) {
+    val iccProfileLabel: String? get() = iccProfileName.takeIf { it.isNotBlank() }
+
     val productionReelLabel: String? get() = productionReel.takeIf { it.isNotBlank() }
     val productionShotLabel: String? get() = productionShot.takeIf { it.isNotBlank() }
     val productionSceneLabel: String? get() = productionScene.takeIf { it.isNotBlank() }

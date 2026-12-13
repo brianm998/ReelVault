@@ -388,6 +388,7 @@
     <!-- kit corpus: 'Color space' → '色空間' -->
     <string name="detail_field_color_space">色空間</string>
     <string name="detail_field_dynamic_range">ダイナミックレンジ</string>
+    <string name="detail_field_icc_profile">カラープロファイル</string>
     <string name="detail_field_capture_rate">撮影フレームレート</string>
     <string name="detail_field_timecode">タイムコード</string>
     <string name="detail_field_bit_depth">ビット深度</string>

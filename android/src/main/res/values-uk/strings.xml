@@ -237,6 +237,7 @@
     <string name="detail_value_yes">Так</string>
     <string name="detail_field_color_space">Кольоровий простір</string>
     <string name="detail_field_dynamic_range">Динамічний діапазон</string>
+    <string name="detail_field_icc_profile">Кольоровий профіль</string>
     <string name="detail_field_capture_rate">Частота знімання</string>
     <string name="detail_field_timecode">Тайм-код</string>
     <string name="detail_field_bit_depth">Бітова глибина</string>

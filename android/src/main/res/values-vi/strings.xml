@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Có</string>
     <string name="detail_field_color_space">Không gian màu</string>
     <string name="detail_field_dynamic_range">Dải động</string>
+    <string name="detail_field_icc_profile">Hồ sơ màu</string>
     <string name="detail_field_capture_rate">Tốc độ ghi hình</string>
     <string name="detail_field_timecode">Mã thời gian</string>
     <string name="detail_field_bit_depth">Độ sâu bit</string>

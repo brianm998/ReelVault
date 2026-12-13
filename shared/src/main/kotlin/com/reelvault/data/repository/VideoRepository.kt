@@ -314,6 +314,7 @@ class VideoRepository(private val channelFactory: ChannelFactory) {
             productionReel = proto.productionReel,
             productionScene = proto.productionScene,
             productionShot = proto.productionShot,
+            iccProfileName = proto.iccProfileName,
             productionTake = proto.productionTake,
             ndFilter = proto.ndFilter,
             irisFNumber = proto.irisFNumber,

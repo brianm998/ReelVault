@@ -442,8 +442,9 @@ pub struct SyncRunItem {
 }
 
 /// Current schema version stored in `PRAGMA user_version`. 1 = baseline
-/// schema + column/index/trigger migrations; 2 = one-time backfills.
-const SCHEMA_VERSION: i64 = 3;
+/// schema + column/index/trigger migrations; 2 = one-time backfills;
+/// 3 = index changes; 4 = embedded ICC profile name.
+const SCHEMA_VERSION: i64 = 4;
 
 impl Database {
     /// Build a `Database` that already points at `path`. Callers should still
@@ -921,6 +922,10 @@ impl Database {
                    ON videos(proxy_of, deleted_at, group_id, id);",
             )
             .map_err(|e| fail("drop duplicate indexes", e))?;
+        }
+        if current < 4 {
+            tx.execute("ALTER TABLE metadata ADD COLUMN icc_profile_name TEXT", [])
+                .map_err(|e| fail("metadata.icc_profile_name", e))?;
         }
         tx.pragma_update(None, "user_version", SCHEMA_VERSION)
             .map_err(|e| fail("user_version", e))?;
@@ -5434,6 +5439,40 @@ mod tests {
     }
 
     #[test]
+    fn icc_profile_migrates_v3_catalog() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("catalog.db");
+        let db = Database::new_empty();
+        db.set_path(&path).unwrap();
+        let id = db
+            .add_video("/lib/clip.mov", "clip.mov", None, None, None)
+            .unwrap();
+        let conn = Connection::open(&path).unwrap();
+        conn.execute("ALTER TABLE metadata DROP COLUMN icc_profile_name", [])
+            .unwrap();
+        conn.execute(
+            "INSERT INTO metadata (video_id, duration_ms) VALUES (?1, 1000)",
+            [&id],
+        )
+        .unwrap();
+        conn.pragma_update(None, "user_version", 3).unwrap();
+        drop(conn);
+
+        db.set_path(&path).unwrap();
+        assert_eq!(user_version(&path), 4);
+        let (duration, profile): (i64, Option<String>) = db
+            .get_connection()
+            .unwrap()
+            .query_row(
+                "SELECT duration_ms, icc_profile_name FROM metadata WHERE video_id = ?1",
+                [&id],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .unwrap();
+        assert_eq!((duration, profile), (1000, None));
+    }
+
+    #[test]
     fn legacy_catalog_migrates_and_backfills_once() {
         let tmp = tempfile::tempdir().unwrap();
         let p = tmp.path().join("c.db");
@@ -5442,7 +5481,10 @@ mod tests {
         db.add_video("/lib/a.mov", "a.mov", None, None, Some(1)).unwrap();
         // Simulate a pre-backfill catalog at version 1.
         let conn = Connection::open(&p).unwrap();
-        conn.execute("DELETE FROM video_locations", []).unwrap();
+        conn.execute_batch(
+            "DELETE FROM video_locations; ALTER TABLE metadata DROP COLUMN icc_profile_name;",
+        )
+        .unwrap();
         conn.pragma_update(None, "user_version", 1).unwrap();
         drop(conn);
         db.set_path(&p).unwrap();

@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Evet</string>
     <string name="detail_field_color_space">Renk uzayı</string>
     <string name="detail_field_dynamic_range">Dinamik Aralık</string>
+    <string name="detail_field_icc_profile">Renk profili</string>
     <string name="detail_field_capture_rate">Çekim Hızı</string>
     <string name="detail_field_timecode">Zaman Kodu</string>
     <string name="detail_field_bit_depth">Bit Derinliği</string>
