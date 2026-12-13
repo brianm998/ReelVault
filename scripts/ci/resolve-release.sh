@@ -10,7 +10,8 @@
 #
 # Tag push: v{version}-{build}; legacy v{X.Y.Z} (no build) is accepted and gets
 # build 1. Dispatch: inputs; a real (dry_run=false) dispatch must run on the tag
-# v{version}-{build}. The version must equal VERSION.
+# v{version}-{build}. The version must equal VERSION, except on a dry run
+# (no bump commit exists yet, so the tree still holds the previous version).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -42,7 +43,13 @@ else
     fi
 fi
 
-[[ "$VERSION" == "$FILE_VERSION" ]] || fail "version $VERSION does not equal VERSION ($FILE_VERSION)"
+if [[ "$VERSION" != "$FILE_VERSION" ]]; then
+    if [[ "$DRY_RUN" == "true" ]]; then
+        echo "::notice::dry run: building $VERSION from a tree at $FILE_VERSION; the bump commit only exists for a real build"
+    else
+        fail "version $VERSION does not equal VERSION ($FILE_VERSION)"
+    fi
+fi
 
 echo "version=$VERSION  build=$BUILD  tag=$TAG  dry_run=$DRY_RUN"
 if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
