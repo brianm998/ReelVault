@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 ReelVault Contributors
 
+use anyhow::Context;
 use clap::{Parser, Subcommand};
 use humansize::{format_size, BINARY};
 use prettytable::{Cell, Row, Table};
 use rusqlite::types::ValueRef;
 use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::{Map, Number, Value};
 use std::collections::BTreeMap;
 use std::io::{self, Write};
 use std::path::PathBuf;
@@ -371,22 +372,26 @@ fn print_json_metadata(db: &Database, video: VideoRecord) -> anyhow::Result<()> 
     )?;
     // Use the live schema so this includes columns added by migrations.
     let columns: Vec<_> = stmt.column_names().into_iter().map(str::to_owned).collect();
-    let metadata = stmt.query_row([&video.id], |row| {
-        columns
-            .iter()
-            .enumerate()
-            .map(|(index, name)| {
-                let value = match row.get_ref(index)? {
-                    ValueRef::Null => Value::Null,
-                    ValueRef::Integer(number) => Value::from(number),
-                    ValueRef::Real(number) => Value::from(number),
-                    ValueRef::Text(_) => Value::from(row.get::<_, String>(index)?),
-                    ValueRef::Blob(bytes) => Value::from(bytes),
-                };
-                Ok((name.clone(), value))
-            })
-            .collect::<rusqlite::Result<Map<String, Value>>>()
-    })?;
+    let mut rows = stmt.query([&video.id])?;
+    let row = rows.next()?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
+    let metadata = columns
+        .into_iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let value = match row.get_ref(index)? {
+                ValueRef::Null => Value::Null,
+                ValueRef::Integer(number) => Value::from(number),
+                ValueRef::Real(number) => {
+                    Value::Number(Number::from_f64(number).with_context(|| {
+                        format!("Metadata column `{name}` contains a non-finite REAL value")
+                    })?)
+                }
+                ValueRef::Text(_) => Value::from(row.get::<_, String>(index)?),
+                ValueRef::Blob(bytes) => Value::from(bytes),
+            };
+            Ok((name, value))
+        })
+        .collect::<anyhow::Result<Map<String, Value>>>()?;
     print_json(&VideoMetadata {
         id: video.id,
         filename: video.filename,

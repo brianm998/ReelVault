@@ -30,8 +30,10 @@ reelvault-cli --db-path catalog.db stats --json
   (an array of names), and every column of the metadata row at the same level.
   Absent values are `null`, including all metadata columns when the video has
   no metadata row. Metadata text stays a string, including text containing
-  JSON, and BLOBs are arrays of bytes. An unknown ID exits nonzero and writes
-  an object such as `{"error":"Video not found: VIDEO_ID"}`.
+  JSON, and BLOBs are arrays of bytes. A non-finite metadata number causes
+  a nonzero exit with the column named on stderr and empty stdout. An unknown
+  ID exits nonzero and writes an object such as
+  `{"error":"Video not found: VIDEO_ID"}`.
 - `stats` returns `total_videos`, `total_tags`, `total_collections`,
   `library_locations`, `library_size_bytes`, `codec_distribution`, and
   `resolution_distribution`. Distributions map a codec or a width-by-height

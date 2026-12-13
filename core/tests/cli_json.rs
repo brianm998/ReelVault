@@ -223,6 +223,30 @@ async fn meta_json() {
 }
 
 #[tokio::test]
+async fn meta_json_rejects_infinite_reals() {
+    let (catalog, _, video) = Catalog::with_videos().await;
+    for (latitude, longitude, column) in [
+        (f64::INFINITY, 0.0, "gps_latitude"),
+        (0.0, f64::NEG_INFINITY, "gps_longitude"),
+    ] {
+        catalog
+            .db
+            .update_gps_coordinates(&video, latitude, longitude, 0.0)
+            .unwrap();
+        let output = catalog.run(&["meta", &video, "--json"]);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(output.stdout.is_empty());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            stderr.contains(&format!(
+                "Metadata column `{column}` contains a non-finite REAL value"
+            )),
+            "{stderr}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn stats_json() {
     let (catalog, _, _) = Catalog::with_videos().await;
     assert_eq!(
