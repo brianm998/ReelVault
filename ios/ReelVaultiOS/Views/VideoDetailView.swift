@@ -1258,7 +1258,7 @@ private extension Comparable {
 /// list, and the proxy list (fetched per selection).
 struct VideoMetadataSection: View {
     let video: VideoSummary
-    /// Bumped on catalog change events to reload production metadata and proxies.
+    /// Bumped on catalog change events to reload detail metadata and proxies.
     var refreshTick: Int = 0
     /// Drop the "Details" headline when hosted inside a CollapsibleSection (which
     /// supplies its own header) — the inspector does this.
@@ -1272,7 +1272,7 @@ struct VideoMetadataSection: View {
         let refreshTick: Int
     }
 
-    @State private var loadedProduction: (key: MetadataKey, result: Result<ProductionMetadata, Error>)?
+    @State private var loadedMetadata: (key: MetadataKey, result: Result<VideoMetadata, Error>)?
     @State private var proxies: [VideoRepository.ProxyInfo] = []
     /// Bumped after a break-link to force the proxy list to reload, independent of
     /// the catalog-wide refreshTick (which fires after a server round-trip that may
@@ -1290,14 +1290,15 @@ struct VideoMetadataSection: View {
 
     var body: some View {
         let key = MetadataKey(videoID: video.id, refreshTick: refreshTick)
+        let result = loadedMetadata.flatMap { $0.key == key ? $0.result : nil }
         VStack(alignment: .leading, spacing: 16) {
-            detailsGroup
-            if let loadedProduction, loadedProduction.key == key {
-                switch loadedProduction.result {
-                case .success(let production) where production.hasValues:
-                    productionGroup(production)
-                case .success:
-                    EmptyView()
+            detailsGroup(iccProfile: (try? result?.get())?.iccProfileLabel)
+            if let result {
+                switch result {
+                case .success(let metadata):
+                    if metadata.production.hasValues {
+                        productionGroup(metadata.production)
+                    }
                 case .failure(let error):
                     Text(DetailViewModel.metadataLoadErrorMessage(error))
                         .font(.footnote)
@@ -1327,10 +1328,10 @@ struct VideoMetadataSection: View {
             do {
                 let metadata = try await VideoRepository.shared.getVideoMetadata(videoId: key.videoID)
                 guard !Task.isCancelled else { return }
-                loadedProduction = (key, .success(metadata.production))
+                loadedMetadata = (key, .success(metadata))
             } catch {
                 guard !Task.isCancelled, !(error is CancellationError) else { return }
-                loadedProduction = (key, .failure(error))
+                loadedMetadata = (key, .failure(error))
             }
         }
         // Proxy details aren't on VideoSummary (only a count) — fetch the list
@@ -1376,7 +1377,7 @@ struct VideoMetadataSection: View {
         }
     }
 
-    private var detailsGroup: some View {
+    private func detailsGroup(iccProfile: String?) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             if showHeader { Text("Details").font(.headline) }
             detailRow("File", video.filename)
@@ -1403,6 +1404,9 @@ struct VideoMetadataSection: View {
             }
             if !video.dynamicRange.isEmpty {
                 detailRow("Dynamic Range", video.dynamicRange)
+            }
+            if let iccProfile {
+                detailRow(String(localized: "Color profile"), iccProfile)
             }
             if let slowmo = video.slowMotionLabel {
                 detailRow("Capture Rate", slowmo)

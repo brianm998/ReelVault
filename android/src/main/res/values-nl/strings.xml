@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Ja</string>
     <string name="detail_field_color_space">Kleurruimte</string>
     <string name="detail_field_dynamic_range">Dynamisch bereik</string>
+    <string name="detail_field_icc_profile">Kleurprofiel</string>
     <string name="detail_field_capture_rate">Opnamesnelheid</string>
     <string name="detail_field_timecode">Timecode</string>
     <string name="detail_field_bit_depth">Bitdiepte</string>

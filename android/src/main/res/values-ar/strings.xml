@@ -252,6 +252,7 @@
     <string name="detail_value_yes">نعم</string>
     <string name="detail_field_color_space">فضاء اللون</string>
     <string name="detail_field_dynamic_range">النطاق الديناميكي</string>
+    <string name="detail_field_icc_profile">ملف تعريف اللون</string>
     <string name="detail_field_capture_rate">معدل الالتقاط</string>
     <string name="detail_field_timecode">الرمز الزمني</string>
     <string name="detail_field_bit_depth">عمق البت</string>

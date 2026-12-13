@@ -387,6 +387,11 @@ public struct VideoMetadata: Identifiable, Sendable {
     public let gpsTrack: String
     public let gpsTrackDistanceM: Double
     public let production: ProductionMetadata
+    public let iccProfileName: String
+
+    public var iccProfileLabel: String? {
+        iccProfileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : iccProfileName
+    }
 
     public var resolution: String { "\(width)×\(height)" }
     /// True when the clip is 360°/spherical (carries a projection).

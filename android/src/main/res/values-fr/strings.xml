@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Oui</string>
     <string name="detail_field_color_space">Espace colorimétrique</string>
     <string name="detail_field_dynamic_range">Plage dynamique</string>
+    <string name="detail_field_icc_profile">Profil colorimétrique</string>
     <string name="detail_field_capture_rate">Cadence de capture</string>
     <string name="detail_field_timecode">Code temporel</string>
     <string name="detail_field_bit_depth">Profondeur de bits</string>

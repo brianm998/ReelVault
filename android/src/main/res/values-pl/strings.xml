@@ -237,6 +237,7 @@
     <string name="detail_value_yes">Tak</string>
     <string name="detail_field_color_space">Przestrzeń kolorów</string>
     <string name="detail_field_dynamic_range">Zakres dynamiki</string>
+    <string name="detail_field_icc_profile">Profil kolorów</string>
     <string name="detail_field_capture_rate">Częstotliwość rejestracji</string>
     <string name="detail_field_timecode">Kod czasowy</string>
     <string name="detail_field_bit_depth">Głębia bitowa</string>

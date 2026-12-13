@@ -158,7 +158,7 @@ From these, ReelVault derives a friendly **`dynamic_range`** label:
 | `"RAW"` | codec = `prores` + pixel format is ProRes RAW variant |
 | `"SDR"` | everything else |
 
-**Note:** `color_space` is stored in the database but not yet surfaced in any filter or inspector panel. The derived `dynamic_range` label is what the UI exposes.
+ReelVault also extracts `icc_profile_name` from embedded ICC data in MP4/MOV. The profile name appears beside the existing color and dynamic-range values in the inspector. See [Embedded ICC profile names](#118-embedded-icc-profile-names) for the extraction rules.
 
 ### 2.5 Bit Depth
 
@@ -490,6 +490,7 @@ All `VideoSummary` fields, plus:
 | `gpsAltitude` | Double | Priority chain |
 | `colorTransfer` | String | ffprobe raw value (e.g. `"smpte2084"`) |
 | `colorPrimaries` | String | ffprobe raw value |
+| `iccProfileName` | String | Embedded MP4/MOV ICC description, empty when unavailable |
 | `exposureMode` | String | XMP (translated integer) |
 | `exposureProgram` | String | XMP (translated integer) |
 | `whiteBalance` | String | XMP (translated integer) |
@@ -571,7 +572,7 @@ The detail/inspector panel on all clients shows the full `VideoMetadata` set in 
 
 - **File** — filename, path, size, indexed date, modification date
 - **Video** — resolution, codec, fps, capture fps (if slow-motion), bit depth, dynamic range, HDR, timecode, frame count, duration, bitrate
-- **Color** — transfer function, color primaries, projection (if 360°), spatial (if Vision Pro)
+- **Color** — transfer function, color primaries, embedded ICC profile name (when present), projection (if 360°), spatial (if Vision Pro)
 - **Audio** — codec, channels, sample rate, bit depth, language, track count
 - **Camera** — body (with toggleable internal name), lens, ISO, aperture, shutter, focal length, exposure mode, exposure program, white balance
 - **Production** — Scene, Take, ND filter, Iris (e.g. `f/2.8`), LUT. The group appears when at least one field has a value.
@@ -694,6 +695,12 @@ For 360° / spherical video and spatial audio:
 
 Currently extracts stereo mode and ambisonics from container metadata when present. Initial viewing angles (heading/pitch/roll) require proprietary metadata extensions not yet parsed by ffprobe; storage columns are prepared for future use.
 
+### 11.8 Embedded ICC Profile Names
+
+For MP4 and MOV, ReelVault reads the first video track's sample descriptions for a `colr` atom. It extracts the `desc` tag from `prof` and `rICC` profiles. The tag may contain v2 ASCII text or v4 localized UTF-16 text. For localized text, ReelVault uses the English (United States) record when present and the first record otherwise.
+
+All four clients show the profile description, such as Display P3, in the **Color profile** row when it has a value. ffprobe continues to supply the parametric color metadata from `nclx` and `nclc`. Existing catalog entries gain the ICC profile name on metadata refresh.
+
 ---
 
 ## 12. Unsupported Metadata Types
@@ -755,6 +762,10 @@ ReelVault reads only a **sidecar** SRT file. It does not read:
 
 DJI also produces a sidecar `.SRT` file on some models but stores additional telemetry in a separate `.CSV` or binary `.DAT` log file (the DJI Flight Log / `FLY*.DAT`). These are not touched by ReelVault.
 
+### 12.6 ICC Color Characterization
+
+ReelVault reads the description of an embedded ICC profile in MP4/MOV, as described in [§11.8](#118-embedded-icc-profile-names). Profile gamut, white point, transfer curves, and ICC profiles in MXF descriptors remain unsupported.
+
 ### 11.6 Sony Professional Metadata (`.XML` Sidecar)
 
 Sony's XDCAM, VENICE, FX9, and FX6 cameras write a sidecar XML file (`.XML` next to the clip) containing:
@@ -807,10 +818,6 @@ MXF (Material eXchange Format) is the broadcast standard container used by XDCAM
 - Embedded KLV metadata in the essence stream
 
 ReelVault indexes `.mxf` files through the ffprobe path and captures timecode and basic codec info, but the MXF-specific descriptors and AS-11 metadata blocks are not read.
-
-### 11.10 ICC Color Profiles
-
-ICC profiles embedded in video files (as a `colr` atom or in the MXF color descriptor) contain the full gamut / white-point / transfer-curve characterisation of the mastering color space. This data is present in HDR10 masters and wide-gamut deliverables. ReelVault stores the raw `color_transfer` and `color_primaries` strings but does not parse the embedded ICC profile binary.
 
 ### 11.11 Chapter Tracks and Embedded Subtitles
 

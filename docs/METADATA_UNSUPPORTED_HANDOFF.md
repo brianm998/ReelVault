@@ -12,7 +12,7 @@ All HIGH and MEDIUM priority items have been successfully implemented and commit
 6. ✓ **Item 6: Sony Professional XML Sidecar** (commit 51e7e53)
 7. ✓ **Item 7: Extended 360° / Spatial Audio Parameters** (commit 463605a)
 
-Remaining items (8-13) are LOWER priority and await future work allocation.
+Items 12 and 13 are also complete. Items 8–11 remain lower priority.
 
 ## Context
 
@@ -670,9 +670,9 @@ Read MXF-specific metadata using ffprobe's MXF demuxer output. ffprobe surfaces 
 
 This is a very large scope item. `exiftool` supports hundreds of manufacturer-specific maker note formats. A practical v1 approach: run `exiftool -json -MakerNotes <file>` as a subprocess and extract a small curated set of per-manufacturer fields. Target: Sony picture profile (PP4, PP10, S-Log3), Nikon picture control, Canon picture style, Panasonic film mode. Gate the subprocess call on the camera make so it only runs for supported manufacturers. Store as `metadata.maker_notes_json` (TEXT). This adds an exiftool dependency that is currently absent — make it optional and gracefully degrade when exiftool is absent.
 
-### Item 12: ICC Color Profile
+### Item 12: ICC Color Profile ✅ Done
 
-Read the `colr` atom from the MP4/MOV container (an atom ReelVault's QuickTime walker already traverses but ignores). The `colr` atom has a 4-byte type tag (`nclx` for parametric or `rICC` / `prof` for an embedded ICC profile binary). For `nclx`: extract primaries, transfer, matrix, full-range flag — these are already exposed via ffprobe's `color_primaries` / `color_transfer`. For embedded ICC: extract the profile description string (inside the ICC binary at a well-known offset). Add `icc_profile_name: Option<String>` to the DB and proto. Extend `core/src/quicktime.rs` to also record the `colr` atom payload.
+ReelVault reads the first video track's `colr` sample-entry box in MP4/MOV and stores the `prof` or `rICC` description as `icc_profile_name`. All four detail views show the localized Color profile label when the name is present. Parametric color metadata continues to come from ffprobe. See [the metadata reference](METADATA.md#118-embedded-icc-profile-names) for profile description formats and refresh behavior.
 
 ### Item 13: Frame.io / Editorial Identifiers ✅ Done
 

@@ -223,6 +223,7 @@
     <string name="detail_value_yes">हाँ</string>
     <string name="detail_field_color_space">रंग स्थान</string>
     <string name="detail_field_dynamic_range">डायनामिक रेंज</string>
+    <string name="detail_field_icc_profile">रंग प्रोफ़ाइल</string>
     <string name="detail_field_capture_rate">कैप्चर दर</string>
     <string name="detail_field_timecode">टाइमकोड</string>
     <string name="detail_field_bit_depth">बिट गहराई</string>

@@ -46,6 +46,7 @@
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
+use std::ops::Range;
 use std::path::Path;
 
 /// Atom-walk depth ceiling. Defensive against pathological/malformed files;
@@ -69,6 +70,233 @@ const MAX_VALUE_BYTES: u64 = 4096;
 /// "couldn't read" identically, exactly like [`crate::xmp`].
 pub fn read_quicktime_metadata(path: &Path) -> HashMap<String, String> {
     read_inner(path).unwrap_or_default()
+}
+
+/// Read the embedded ICC description from the first video track in an MP4/MOV.
+/// Missing, unsupported and malformed metadata all return `None`.
+pub fn read_icc_profile_name(path: &Path) -> Option<String> {
+    icc_profile_name(&mut File::open(path).ok()?)
+}
+
+fn icc_profile_name(reader: &mut (impl Read + Seek)) -> Option<String> {
+    let file_end = reader.seek(SeekFrom::End(0)).ok()?;
+    let movie = find_box(reader, 0..file_end, *b"moov")?;
+    let mut tracks = movie;
+    while !tracks.is_empty() {
+        let (kind, track) = next_box(reader, &mut tracks)?;
+        if kind != *b"trak" {
+            continue;
+        }
+        let Some(media) = find_box(reader, track, *b"mdia") else {
+            continue;
+        };
+        let Some(handler) = find_box(reader, media.clone(), *b"hdlr") else {
+            continue;
+        };
+        if read_at::<12>(reader, handler.start, handler.end)?[8..] == *b"vide" {
+            let media_info = find_box(reader, media, *b"minf")?;
+            let table = find_box(reader, media_info, *b"stbl")?;
+            let descriptions = find_box(reader, table, *b"stsd")?;
+            return sample_description_profile(reader, descriptions);
+        }
+    }
+    None
+}
+
+fn read_at<const N: usize>(
+    reader: &mut (impl Read + Seek),
+    start: u64,
+    end: u64,
+) -> Option<[u8; N]> {
+    if end.checked_sub(start)? < N as u64 {
+        return None;
+    }
+    let mut bytes = [0; N];
+    reader.seek(SeekFrom::Start(start)).ok()?;
+    reader.read_exact(&mut bytes).ok()?;
+    Some(bytes)
+}
+
+fn find_box(
+    reader: &mut (impl Read + Seek),
+    mut boxes: Range<u64>,
+    wanted: [u8; 4],
+) -> Option<Range<u64>> {
+    while !boxes.is_empty() {
+        let (kind, payload) = next_box(reader, &mut boxes)?;
+        if kind == wanted {
+            return Some(payload);
+        }
+    }
+    None
+}
+
+fn next_box(
+    reader: &mut (impl Read + Seek),
+    boxes: &mut Range<u64>,
+) -> Option<([u8; 4], Range<u64>)> {
+    let [a, b, c, d, k, l, m, n] = read_at(reader, boxes.start, boxes.end)?;
+    let (size, header_len) = match u32::from_be_bytes([a, b, c, d]) {
+        0 => (boxes.end - boxes.start, 8),
+        1 => (
+            u64::from_be_bytes(read_at(reader, boxes.start + 8, boxes.end)?),
+            16,
+        ),
+        size => (u64::from(size), 8),
+    };
+    let end = boxes.start.checked_add(size)?;
+    if size < header_len || end > boxes.end {
+        return None;
+    }
+    let payload = boxes.start + header_len..end;
+    boxes.start = end;
+    Some(([k, l, m, n], payload))
+}
+
+fn sample_description_profile(reader: &mut (impl Read + Seek), stsd: Range<u64>) -> Option<String> {
+    let [0, 0, 0, 0, a, b, c, d] = read_at(reader, stsd.start, stsd.end)? else {
+        return None;
+    };
+    let count = u32::from_be_bytes([a, b, c, d]);
+    let mut entries = stsd.start + 8..stsd.end;
+    if u64::from(count) > (entries.end - entries.start) / 8 {
+        return None;
+    }
+    let mut colour = None;
+    for _ in 0..count {
+        let (_, entry) = next_box(reader, &mut entries)?;
+        // A VisualSampleEntry has 78 fixed bytes after its box header,
+        // including the reserved bytes and data-reference index.
+        let children = entry.start.checked_add(78)?;
+        if children > entry.end {
+            return None;
+        }
+        let mut boxes = children..entry.end;
+        while colour.is_none() && !boxes.is_empty() {
+            let (kind, payload) = next_box(reader, &mut boxes)?;
+            if kind == *b"colr" {
+                colour = Some(payload);
+            }
+        }
+    }
+    if !entries.is_empty() {
+        return None;
+    }
+
+    let colour = colour?;
+    match &read_at(reader, colour.start, colour.end)? {
+        b"prof" | b"rICC" => profile_description(reader, colour.start + 4..colour.end),
+        _ => None,
+    }
+}
+
+fn profile_description(reader: &mut (impl Read + Seek), profile: Range<u64>) -> Option<String> {
+    let header: [u8; 132] = read_at(reader, profile.start, profile.end)?;
+    let length = be_u32(&header, 0);
+    let count = be_u32(&header, 128);
+    let table_end = 132 + count * 12;
+    if header[36..40] != *b"acsp" || length > profile.end - profile.start || table_end > length {
+        return None;
+    }
+
+    let mut description = None;
+    for index in 0..count {
+        let record: [u8; 12] = read_at(
+            reader,
+            profile.start + 132 + index * 12,
+            profile.start + table_end,
+        )?;
+        let offset = be_u32(&record, 4);
+        let size = be_u32(&record, 8);
+        if offset < table_end || size < 8 || offset + size > length {
+            return None;
+        }
+        if record[..4] == *b"desc" && description.is_none() {
+            description = Some(profile.start + offset..profile.start + offset + size);
+        }
+    }
+
+    let tag = description?;
+    let header: [u8; 12] = read_at(reader, tag.start, tag.end)?;
+    let count = be_u32(&header, 8);
+    let name = match &header[..4] {
+        b"desc" => {
+            let bytes = read_name_bytes(reader, tag.start + 12..tag.end, count)?;
+            let ascii = bytes.strip_suffix(&[0])?;
+            if !ascii.is_ascii() || ascii.contains(&0) {
+                return None;
+            }
+            std::str::from_utf8(ascii).ok()?.to_owned()
+        }
+        b"mluc" => localized_profile_description(reader, tag, count)?,
+        _ => return None,
+    };
+    (!name.trim().is_empty()).then_some(name)
+}
+
+fn localized_profile_description(
+    reader: &mut (impl Read + Seek),
+    tag: Range<u64>,
+    count: u64,
+) -> Option<String> {
+    let record_size = u64::from(u32::from_be_bytes(read_at(
+        reader,
+        tag.start.checked_add(12)?,
+        tag.end,
+    )?));
+    let table_end = 16_u64.checked_add(count.checked_mul(record_size)?)?;
+    if count == 0 || record_size < 12 || table_end > tag.end - tag.start {
+        return None;
+    }
+    let mut first = None;
+    let mut english = None;
+    for index in 0..count {
+        let record: [u8; 12] = read_at(
+            reader,
+            tag.start + 16 + index * record_size,
+            tag.start + table_end,
+        )?;
+        let size = be_u32(&record, 4);
+        let offset = be_u32(&record, 8);
+        if offset < table_end || !size.is_multiple_of(2) || offset + size > tag.end - tag.start {
+            return None;
+        }
+        let span = (tag.start + offset, size);
+        first.get_or_insert(span);
+        if record[..4] == *b"enUS" {
+            english.get_or_insert(span);
+        }
+    }
+    let (start, size) = english.or(first)?;
+    let bytes = read_name_bytes(reader, start..tag.end, size)?;
+    let utf16: Vec<u16> = bytes
+        .chunks_exact(2)
+        .map(|b| u16::from_be_bytes([b[0], b[1]]))
+        .collect();
+    String::from_utf16(&utf16).ok()
+}
+
+fn be_u32(bytes: &[u8], offset: usize) -> u64 {
+    u64::from(u32::from_be_bytes([
+        bytes[offset],
+        bytes[offset + 1],
+        bytes[offset + 2],
+        bytes[offset + 3],
+    ]))
+}
+
+fn read_name_bytes(
+    reader: &mut (impl Read + Seek),
+    available: Range<u64>,
+    length: u64,
+) -> Option<Vec<u8>> {
+    if length > MAX_VALUE_BYTES || length > available.end.checked_sub(available.start)? {
+        return None;
+    }
+    let mut bytes = vec![0; length as usize];
+    reader.seek(SeekFrom::Start(available.start)).ok()?;
+    reader.read_exact(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 fn read_inner(path: &Path) -> std::io::Result<HashMap<String, String>> {
@@ -370,6 +598,198 @@ mod tests {
         v.extend_from_slice(typ);
         v.extend_from_slice(payload);
         v
+    }
+
+    fn icc_track(handler: &[u8; 4], sample_children: &[u8]) -> Vec<u8> {
+        let mut hdlr = vec![0; 8];
+        hdlr.extend_from_slice(handler);
+        let mut entry = vec![0; 78];
+        entry.extend_from_slice(sample_children);
+        let mut stsd = vec![0, 0, 0, 0, 0, 0, 0, 1];
+        stsd.extend_from_slice(&atom(b"avc1", &entry));
+        let mut media = atom(b"hdlr", &hdlr);
+        media.extend_from_slice(&atom(b"minf", &atom(b"stbl", &atom(b"stsd", &stsd))));
+        atom(b"trak", &atom(b"mdia", &media))
+    }
+
+    fn icc_colr(kind: &[u8; 4], version: u8, tag: &[u8]) -> Vec<u8> {
+        let mut profile = vec![0; 144];
+        let length = (profile.len() + tag.len()) as u32;
+        profile[0..4].copy_from_slice(&length.to_be_bytes());
+        profile[8] = version;
+        profile[36..40].copy_from_slice(b"acsp");
+        profile[128..132].copy_from_slice(&1_u32.to_be_bytes());
+        profile[132..136].copy_from_slice(b"desc");
+        profile[136..140].copy_from_slice(&144_u32.to_be_bytes());
+        profile[140..144].copy_from_slice(&(tag.len() as u32).to_be_bytes());
+        profile.extend_from_slice(tag);
+        atom(b"colr", &[kind.as_slice(), &profile].concat())
+    }
+
+    fn ascii_description(name: &str) -> Vec<u8> {
+        let mut tag = b"desc\0\0\0\0".to_vec();
+        tag.extend_from_slice(&((name.len() + 1) as u32).to_be_bytes());
+        tag.extend_from_slice(name.as_bytes());
+        tag.push(0);
+        tag
+    }
+
+    fn localized_description(records: &[(&[u8; 4], &str)]) -> Vec<u8> {
+        let mut tag = b"mluc\0\0\0\0".to_vec();
+        tag.extend_from_slice(&(records.len() as u32).to_be_bytes());
+        tag.extend_from_slice(&12_u32.to_be_bytes());
+
+        let mut strings = Vec::new();
+        let table_end = 16 + records.len() * 12;
+        for (locale, text) in records {
+            let offset = table_end + strings.len();
+            for code_unit in text.encode_utf16() {
+                strings.extend_from_slice(&code_unit.to_be_bytes());
+            }
+            tag.extend_from_slice(*locale);
+            tag.extend_from_slice(&((table_end + strings.len() - offset) as u32).to_be_bytes());
+            tag.extend_from_slice(&(offset as u32).to_be_bytes());
+        }
+        tag.extend_from_slice(&strings);
+        tag
+    }
+
+    fn movie_profile(bytes: Vec<u8>) -> Option<String> {
+        icc_profile_name(&mut Cursor::new(bytes))
+    }
+
+    #[test]
+    fn icc_profile_decodes_descriptions() {
+        let v2 = icc_colr(b"prof", 2, &ascii_description("Display P3"));
+        let v4 = icc_colr(
+            b"rICC",
+            4,
+            &localized_description(&[
+                (b"frFR", "Profil cinéma"),
+                (b"enGB", "Cinema profile"),
+                (b"enUS", "ARRI LogC4 Wide Gamut"),
+            ]),
+        );
+        let fallback = icc_colr(
+            b"prof",
+            4,
+            &localized_description(&[(b"jaJP", "色域 🎬"), (b"enGB", "Wide gamut")]),
+        );
+        for (colour, expected) in [
+            (v2.clone(), "Display P3"),
+            (v4, "ARRI LogC4 Wide Gamut"),
+            (fallback, "色域 🎬"),
+        ] {
+            assert_eq!(
+                movie_profile(atom(b"moov", &icc_track(b"vide", &colour))).as_deref(),
+                Some(expected)
+            );
+        }
+
+        // Extended sizes and a last child extending to the end of its parent.
+        let mut extended = b"\0\0\0\x01colr".to_vec();
+        extended.extend_from_slice(&((v2.len() + 8) as u64).to_be_bytes());
+        extended.extend_from_slice(&v2[8..]);
+        let mut to_end = v2;
+        to_end[..4].fill(0);
+        for colour in [extended, to_end] {
+            assert_eq!(
+                movie_profile(atom(b"moov", &icc_track(b"vide", &colour))).as_deref(),
+                Some("Display P3")
+            );
+        }
+    }
+
+    #[test]
+    fn icc_profile_uses_first_video_track() {
+        let other = icc_colr(b"prof", 2, &ascii_description("Other"));
+        let first = icc_colr(b"prof", 2, &ascii_description("First video"));
+        for (children, expected) in [(first.as_slice(), Some("First video")), (&[][..], None)] {
+            let tracks = [
+                icc_track(b"soun", &other),
+                icc_track(b"vide", children),
+                icc_track(b"vide", &other),
+            ]
+            .concat();
+            assert_eq!(movie_profile(atom(b"moov", &tracks)).as_deref(), expected);
+        }
+    }
+
+    #[test]
+    fn icc_profile_ignores_absent_and_parametric_colr() {
+        for children in [
+            vec![],
+            atom(b"pasp", &[0; 8]),
+            atom(b"colr", b"nclx\0\x01\0\x01\0\x01\0"),
+            atom(b"colr", b"nclc\0\x01\0\x01\0\x01"),
+        ] {
+            assert_eq!(
+                movie_profile(atom(b"moov", &icc_track(b"vide", &children))),
+                None
+            );
+        }
+    }
+
+    #[test]
+    fn icc_profile_rejects_malformed_ranges() {
+        let colour = icc_colr(b"prof", 2, &ascii_description("Display P3"));
+        let valid = atom(b"moov", &icc_track(b"vide", &colour));
+        let stsd = 3 * 8 + 20 + 2 * 8; // moov/trak/mdia, hdlr, minf/stbl
+        let entry = stsd + 16;
+        let colr = entry + 8 + 78;
+        let profile = colr + 12;
+        let description = profile + 144;
+        for (offset, value) in [
+            (stsd, 15),                  // Short FullBox payload
+            (stsd, u32::MAX),            // Oversized stsd
+            (stsd + 12, 0),              // Undeclared sample entry
+            (stsd + 12, 2),              // Missing second sample entry
+            (stsd + 12, u32::MAX),       // Oversized entry count
+            (entry, 85),                 // Short visual header
+            (entry, u32::MAX),           // Oversized sample entry
+            (colr, 11),                  // Truncated colour type
+            (colr, u32::MAX),            // Oversized colr
+            (colr, 1),                   // Invalid extended size
+            (profile, 131),              // Truncated ICC tag count
+            (profile, u32::MAX),         // Oversized ICC profile
+            (profile + 128, u32::MAX),   // Oversized tag table
+            (profile + 136, 132),        // Description overlaps tag table
+            (profile + 136, u32::MAX),   // Oversized description offset
+            (profile + 140, 11),         // Truncated description header
+            (profile + 140, u32::MAX),   // Oversized description size
+            (description + 8, u32::MAX), // Oversized ASCII count
+        ] {
+            let mut bytes = valid.clone();
+            bytes[offset..offset + 4].copy_from_slice(&value.to_be_bytes());
+            assert_eq!(movie_profile(bytes), None, "offset {offset}, value {value}");
+        }
+        assert_eq!(movie_profile(valid[..valid.len() - 1].to_vec()), None);
+        let truncated = atom(b"colr", &[b"prof".as_slice(), &[0; 131]].concat());
+        assert_eq!(
+            movie_profile(atom(b"moov", &icc_track(b"vide", &truncated))),
+            None
+        );
+
+        let localized = localized_description(&[(b"enUS", "Display P3")]);
+        for (offset, value) in [
+            (8, 0),
+            (8, u32::MAX),
+            (12, 11),
+            (12, u32::MAX),
+            (20, 3),
+            (20, u32::MAX),
+            (24, 16),
+            (24, u32::MAX),
+        ] {
+            let mut tag = localized.clone();
+            tag[offset..offset + 4].copy_from_slice(&value.to_be_bytes());
+            let colour = icc_colr(b"rICC", 4, &tag);
+            assert_eq!(
+                movie_profile(atom(b"moov", &icc_track(b"vide", &colour))),
+                None,
+                "mluc offset {offset}, value {value}"
+            );
+        }
     }
 
     fn keys_box(names: &[&str]) -> Vec<u8> {

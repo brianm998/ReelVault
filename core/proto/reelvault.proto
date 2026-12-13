@@ -563,6 +563,9 @@ message VideoMetadata {
   // Embedded XMP editorial identifiers. Empty when absent.
   string production_reel = 75;
   string production_shot = 76;
+
+  // Description from the embedded ICC profile on the first video track.
+  string icc_profile_name = 77;
 }
 
 message GetThumbnailRequest {

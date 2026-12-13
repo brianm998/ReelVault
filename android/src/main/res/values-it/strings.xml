@@ -223,6 +223,7 @@
     <string name="detail_value_yes">Sì</string>
     <string name="detail_field_color_space">Spazio colore</string>
     <string name="detail_field_dynamic_range">Gamma dinamica</string>
+    <string name="detail_field_icc_profile">Profilo colore</string>
     <string name="detail_field_capture_rate">Frequenza di acquisizione</string>
     <string name="detail_field_timecode">Timecode</string>
     <string name="detail_field_bit_depth">Profondità di bit</string>

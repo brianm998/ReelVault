@@ -223,6 +223,7 @@
     <string name="detail_value_yes">예</string>
     <string name="detail_field_color_space">색 공간</string>
     <string name="detail_field_dynamic_range">다이내믹 레인지</string>
+    <string name="detail_field_icc_profile">색상 프로필</string>
     <string name="detail_field_capture_rate">촬영 프레임 레이트</string>
     <string name="detail_field_timecode">타임코드</string>
     <string name="detail_field_bit_depth">비트 심도</string>
