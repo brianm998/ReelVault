@@ -311,10 +311,17 @@ public class DetailViewModel: ObservableObject {
                 self.isLoading = false
                 await loadThumbnail(videoId: videoId)
             } catch {
-                self.error = String(format: String(localized: "Failed to load metadata: %@", bundle: .reelVaultKit), error.localizedDescription)
+                self.error = Self.metadataLoadErrorMessage(error)
                 self.isLoading = false
             }
         }
+    }
+
+    public nonisolated static func metadataLoadErrorMessage(_ error: Error) -> String {
+        String(
+            format: String(localized: "Failed to load metadata: %@", bundle: .reelVaultKit),
+            error.localizedDescription
+        )
     }
 
     private func loadThumbnail(videoId: String) async {

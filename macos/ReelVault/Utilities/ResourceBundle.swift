@@ -43,9 +43,14 @@ enum ResourceBundle {
     }
 
     private static let catalog: StringCatalog? = {
-        guard let url = url(forResource: "Localizable", withExtension: "xcstrings"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(StringCatalog.self, from: data)
+        guard let url = url(forResource: "Localizable", withExtension: "xcstrings") else { return nil }
+        do {
+            let data = try Data(contentsOf: url)
+            return try JSONDecoder().decode(StringCatalog.self, from: data)
+        } catch {
+            NSLog("ReelVault: Failed to load string catalog at %@: %@", url.path, String(describing: error))
+            return nil
+        }
     }()
 
     private struct StringCatalog: Decodable, Sendable {

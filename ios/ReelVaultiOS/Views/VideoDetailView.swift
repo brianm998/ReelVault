@@ -1272,7 +1272,7 @@ struct VideoMetadataSection: View {
         let refreshTick: Int
     }
 
-    @State private var loadedProduction: (key: MetadataKey, value: ProductionMetadata)?
+    @State private var loadedProduction: (key: MetadataKey, result: Result<ProductionMetadata, Error>)?
     @State private var proxies: [VideoRepository.ProxyInfo] = []
     /// Bumped after a break-link to force the proxy list to reload, independent of
     /// the catalog-wide refreshTick (which fires after a server round-trip that may
@@ -1292,8 +1292,17 @@ struct VideoMetadataSection: View {
         let key = MetadataKey(videoID: video.id, refreshTick: refreshTick)
         VStack(alignment: .leading, spacing: 16) {
             detailsGroup
-            if let loadedProduction, loadedProduction.key == key, loadedProduction.value.hasValues {
-                productionGroup(loadedProduction.value)
+            if let loadedProduction, loadedProduction.key == key {
+                switch loadedProduction.result {
+                case .success(let production) where production.hasValues:
+                    productionGroup(production)
+                case .success:
+                    EmptyView()
+                case .failure(let error):
+                    Text(DetailViewModel.metadataLoadErrorMessage(error))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
             StatusBadgeList(video: video)
             if !proxies.isEmpty || activeProxyCreation != nil {
@@ -1315,9 +1324,14 @@ struct VideoMetadataSection: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .task(id: key) {
-            let metadata = try? await VideoRepository.shared.getVideoMetadata(videoId: key.videoID)
-            guard !Task.isCancelled else { return }
-            loadedProduction = metadata.map { (key: key, value: $0.production) }
+            do {
+                let metadata = try await VideoRepository.shared.getVideoMetadata(videoId: key.videoID)
+                guard !Task.isCancelled else { return }
+                loadedProduction = (key, .success(metadata.production))
+            } catch {
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
+                loadedProduction = (key, .failure(error))
+            }
         }
         // Proxy details aren't on VideoSummary (only a count) — fetch the list
         // for the selected video, same as the macOS inspector. Re-fetch when the
