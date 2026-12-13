@@ -371,7 +371,7 @@ fn print_json_metadata(db: &Database, video: VideoRecord) -> anyhow::Result<()> 
         "SELECT m.* FROM videos v LEFT JOIN metadata m ON m.video_id = v.id WHERE v.id = ?",
     )?;
     // Use the live schema so this includes columns added by migrations.
-    let columns: Vec<_> = stmt.column_names().into_iter().map(str::to_owned).collect();
+    let columns: Vec<_> = stmt.column_names().map(str::to_owned).collect();
     let mut rows = stmt.query([&video.id])?;
     let row = rows.next()?.ok_or(rusqlite::Error::QueryReturnedNoRows)?;
     let metadata = columns
