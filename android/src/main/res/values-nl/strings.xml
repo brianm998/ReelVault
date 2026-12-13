@@ -196,6 +196,12 @@
     <string name="detail_section_video">Video</string>
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Opname</string>
+    <string name="detail_section_production">Productie</string>
+    <string name="detail_field_scene">Scène</string>
+    <string name="detail_field_take">Take</string>
+    <string name="detail_field_nd_filter">ND-filter</string>
+    <string name="detail_field_iris">Diafragma</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Bestandsnaam</string>
     <string name="detail_field_path">Pad</string>
     <string name="detail_field_size">Grootte</string>

@@ -346,6 +346,12 @@
     <string name="detail_section_audio">オーディオ</string>
     <!-- new -->
     <string name="detail_section_capture">撮影情報</string>
+    <string name="detail_section_production">制作情報</string>
+    <string name="detail_field_scene">シーン</string>
+    <string name="detail_field_take">テイク</string>
+    <string name="detail_field_nd_filter">NDフィルター</string>
+    <string name="detail_field_iris">アイリス</string>
+    <string name="detail_field_lut">LUT</string>
     <!-- macOS/kit corpus: 'ファイル名' -->
     <string name="detail_field_filename">ファイル名</string>
     <!-- new -->

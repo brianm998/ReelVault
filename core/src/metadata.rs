@@ -436,18 +436,19 @@ impl MetadataExtractor {
             })
         });
 
-        // Sony Professional XML sidecar metadata (clip name, scene, take, ND filter,
-        // iris F-number, LUT name). Only looked for when the container is MP4/MOV.
+        // Sony Professional XML sidecars are checked for MP4/MOV. Prefer Sony
+        // scene and take independently, filling any missing field from XMP.
         let sony = if matches!(ext.as_deref(), Some("mp4") | Some("mov")) {
             crate::sony_xml::read_sidecar(video_path)
         } else {
             crate::sony_xml::SonyXmlMetadata::default()
         };
-        let production_scene = sony.scene.clone();
-        let production_take = sony.take.clone();
-        let nd_filter = sony.nd_filter.clone();
+        let (xmp_scene, xmp_take) = xmp.map(|x| (x.scene, x.take)).unwrap_or_default();
+        let production_scene = sony.scene.or(xmp_scene);
+        let production_take = sony.take.or(xmp_take);
+        let nd_filter = sony.nd_filter;
         let iris_f_number = sony.iris_f_number;
-        let lut_name = sony.lut_name.clone();
+        let lut_name = sony.lut_name;
 
         // Extended 360° / spatial audio parameters. For now, extract only what
         // ffprobe provides: stereo mode (from container/XMP) and ambisonics channel
@@ -2048,5 +2049,63 @@ mod tests {
             )
             .expect("metadata row must exist after store_metadata");
         assert_eq!((w, h, codec.as_str()), (6048, 4032, "prores"));
+    }
+
+    #[test]
+    fn store_metadata_production_precedence() {
+        fn atom(kind: &[u8; 4], payload: &[u8]) -> Vec<u8> {
+            let mut bytes = u32::try_from(payload.len() + 8)
+                .unwrap()
+                .to_be_bytes()
+                .to_vec();
+            bytes.extend_from_slice(kind);
+            bytes.extend_from_slice(payload);
+            bytes
+        }
+
+        let tmp = tempfile::tempdir().unwrap();
+        let db = crate::db::Database::new_empty();
+        db.set_path(&tmp.path().join("catalog.db")).unwrap();
+        let path = tmp.path().join("clip.mov");
+        let sidecar = path.with_extension("XML");
+        let packet = br#"<rdf:Description xmlns:xmpDM="http://ns.adobe.com/xmp/1.0/DynamicMedia/"
+            xmpDM:scene="018B" xmpDM:takeNumber="006"/>"#;
+        let mov = atom(b"moov", &atom(b"udta", &atom(b"XMP_", packet)));
+        std::fs::write(&path, &mov).unwrap();
+        let video_id = db
+            .add_video(path.to_str().unwrap(), "clip.mov", None, None, None)
+            .unwrap();
+        let probe: FFProbeOutput = serde_json::from_str(
+            r#"{"streams":[{"codec_type":"video","codec_name":"prores","width":1920,"height":1080}],
+                "format":{"duration":"1.0","bit_rate":"1000"}}"#,
+        )
+        .unwrap();
+
+        for (xml, expected_scene, expected_take) in [
+            (Some(r#"<SceneInformation Scene="9" Take="2"/>"#), "9", "2"),
+            (Some(r#"<SceneInformation Scene="9"/>"#), "9", "006"),
+            (Some(r#"<SceneInformation Take="2"/>"#), "018B", "2"),
+            (None, "018B", "006"),
+        ] {
+            if let Some(xml) = xml {
+                std::fs::write(&sidecar, xml).unwrap();
+            } else {
+                std::fs::remove_file(&sidecar).unwrap();
+            }
+            MetadataExtractor::store_metadata(&db, &video_id, &path, &probe, mov.len() as i64)
+                .unwrap();
+            let conn = db.get_connection().unwrap();
+            let (scene, take): (String, String) = conn
+                .query_row(
+                    "SELECT production_scene, production_take FROM metadata WHERE video_id = ?1",
+                    [&video_id],
+                    |row| Ok((row.get(0)?, row.get(1)?)),
+                )
+                .unwrap();
+            assert_eq!(
+                (scene.as_str(), take.as_str()),
+                (expected_scene, expected_take)
+            );
+        }
     }
 }

@@ -1258,9 +1258,7 @@ private extension Comparable {
 /// list, and the proxy list (fetched per selection).
 struct VideoMetadataSection: View {
     let video: VideoSummary
-    /// Bumped on catalog change events; re-fetches the proxy list so a proxy
-    /// created server-side (e.g. promoted from an HLS stream while this video
-    /// played) appears without leaving and reopening the view.
+    /// Bumped on catalog change events to reload production metadata and proxies.
     var refreshTick: Int = 0
     /// Drop the "Details" headline when hosted inside a CollapsibleSection (which
     /// supplies its own header) — the inspector does this.
@@ -1269,6 +1267,12 @@ struct VideoMetadataSection: View {
     /// "Create proxy…" when none exist. Pass the shared GridViewModel from the
     /// parent detail/inspector view. nil = read-only (legacy behaviour).
     var grid: GridViewModel? = nil
+    private struct MetadataKey: Equatable, Sendable {
+        let videoID: String
+        let refreshTick: Int
+    }
+
+    @State private var loadedProduction: (key: MetadataKey, result: Result<ProductionMetadata, Error>)?
     @State private var proxies: [VideoRepository.ProxyInfo] = []
     /// Bumped after a break-link to force the proxy list to reload, independent of
     /// the catalog-wide refreshTick (which fires after a server round-trip that may
@@ -1285,8 +1289,21 @@ struct VideoMetadataSection: View {
     }
 
     var body: some View {
+        let key = MetadataKey(videoID: video.id, refreshTick: refreshTick)
         VStack(alignment: .leading, spacing: 16) {
             detailsGroup
+            if let loadedProduction, loadedProduction.key == key {
+                switch loadedProduction.result {
+                case .success(let production) where production.hasValues:
+                    productionGroup(production)
+                case .success:
+                    EmptyView()
+                case .failure(let error):
+                    Text(DetailViewModel.metadataLoadErrorMessage(error))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
             StatusBadgeList(video: video)
             if !proxies.isEmpty || activeProxyCreation != nil {
                 proxiesGroup
@@ -1306,6 +1323,16 @@ struct VideoMetadataSection: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .task(id: key) {
+            do {
+                let metadata = try await VideoRepository.shared.getVideoMetadata(videoId: key.videoID)
+                guard !Task.isCancelled else { return }
+                loadedProduction = (key, .success(metadata.production))
+            } catch {
+                guard !Task.isCancelled, !(error is CancellationError) else { return }
+                loadedProduction = (key, .failure(error))
+            }
+        }
         // Proxy details aren't on VideoSummary (only a count) — fetch the list
         // for the selected video, same as the macOS inspector. Re-fetch when the
         // catalog changes (refreshTick) or after a local break-link (nonce).
@@ -1318,6 +1345,27 @@ struct VideoMetadataSection: View {
                 grid?.startProxyCreation(videoId: target.id, targetHeight: height)
             } onCancel: {
                 createProxyTarget = nil
+            }
+        }
+    }
+
+    private func productionGroup(_ production: ProductionMetadata) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Production").font(.headline)
+            if let value = production.scene {
+                detailRow(String(localized: "Scene"), value)
+            }
+            if let value = production.take {
+                detailRow(String(localized: "Take"), value)
+            }
+            if let value = production.ndFilter {
+                detailRow(String(localized: "ND filter"), value)
+            }
+            if let value = production.irisLabel {
+                detailRow(String(localized: "Iris"), value)
+            }
+            if let value = production.lutName {
+                detailRow(String(localized: "LUT"), value)
             }
         }
     }

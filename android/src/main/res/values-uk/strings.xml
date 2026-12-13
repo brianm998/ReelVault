@@ -210,6 +210,12 @@
     <string name="detail_section_video">Відео</string>
     <string name="detail_section_audio">Аудіо</string>
     <string name="detail_section_capture">Зйомка</string>
+    <string name="detail_section_production">Виробництво</string>
+    <string name="detail_field_scene">Сцена</string>
+    <string name="detail_field_take">Дубль</string>
+    <string name="detail_field_nd_filter">ND-фільтр</string>
+    <string name="detail_field_iris">Діафрагма</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Ім\'я файлу</string>
     <string name="detail_field_path">Шлях</string>
     <string name="detail_field_size">Розмір</string>

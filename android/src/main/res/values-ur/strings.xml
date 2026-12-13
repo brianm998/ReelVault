@@ -204,6 +204,12 @@
     <string name="detail_section_video">ویڈیو</string>
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Capture</string>
+    <string name="detail_section_production">پروڈکشن</string>
+    <string name="detail_field_scene">منظر</string>
+    <string name="detail_field_take">ٹیک</string>
+    <string name="detail_field_nd_filter">این ڈی فلٹر</string>
+    <string name="detail_field_iris">آئرس</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">فائل کا نام</string>
     <string name="detail_field_path">راستہ</string>
     <string name="detail_field_size">سائز</string>

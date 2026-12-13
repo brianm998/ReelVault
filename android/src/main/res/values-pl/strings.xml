@@ -210,6 +210,12 @@
     <string name="detail_section_video">Wideo</string>
     <string name="detail_section_audio">Audio</string>
     <string name="detail_section_capture">Nagranie</string>
+    <string name="detail_section_production">Produkcja</string>
+    <string name="detail_field_scene">Scena</string>
+    <string name="detail_field_take">Dubel</string>
+    <string name="detail_field_nd_filter">Filtr ND</string>
+    <string name="detail_field_iris">Przysłona</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Nazwa pliku</string>
     <string name="detail_field_path">Ścieżka</string>
     <string name="detail_field_size">Rozmiar</string>

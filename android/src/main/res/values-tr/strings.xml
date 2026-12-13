@@ -196,6 +196,12 @@
     <string name="detail_section_video">Video</string>
     <string name="detail_section_audio">Ses</string>
     <string name="detail_section_capture">Çekim</string>
+    <string name="detail_section_production">Prodüksiyon</string>
+    <string name="detail_field_scene">Sahne</string>
+    <string name="detail_field_take">Çekim</string>
+    <string name="detail_field_nd_filter">ND filtresi</string>
+    <string name="detail_field_iris">İris</string>
+    <string name="detail_field_lut">LUT</string>
     <string name="detail_field_filename">Dosya adı</string>
     <string name="detail_field_path">Yol</string>
     <string name="detail_field_size">Boyut</string>
