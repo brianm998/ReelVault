@@ -7,7 +7,7 @@
 // CI fails when they disagree.
 
 enum AppVersion {
-    static let current      = "0.3.13"
+    static let current      = "0.3.14"
     static let githubOwner  = "brianm998"
     static let githubRepo   = "ReelVault"
 }

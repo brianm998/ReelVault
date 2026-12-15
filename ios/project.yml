@@ -30,7 +30,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.reelvault.ios
-        MARKETING_VERSION: "0.3.13"
+        MARKETING_VERSION: "0.3.14"
         CURRENT_PROJECT_VERSION: "1"  # TestFlight builds override: xcodebuild CURRENT_PROJECT_VERSION=$REELVAULT_BUILD_NUMBER
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: ReelVaultiOS/Info.plist
