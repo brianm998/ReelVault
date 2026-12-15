@@ -115,7 +115,7 @@ level = "t1"
 uses = { compile = 1 }
 
 [suite.macos-build]
-command = "swift build --package-path macos 2>&1 && echo MACOS-BUILD-OK"
+command = "bash .mason/scripts/macos-build.sh 2>&1"
 parser = "regex"
 pass_regex = "^MACOS-BUILD-OK$"
 fail_regex = "error:|Compiling failed"
@@ -184,6 +184,7 @@ needs = ["env:ANDROID_HOME"]
 "gradle.properties" = ["diff-check", "kotlin-build", "kotlin-test"]
 ".mason/**" = ["diff-check"]
 ".mason/scripts/ios-build.sh" = ["diff-check", "ios-build"]
+".mason/scripts/macos-build.sh" = ["diff-check", "macos-build"]
 ".claude/**" = []
 ".github/**" = ["diff-check"]
 "docs/**" = ["diff-check"]

@@ -46,13 +46,26 @@ fi
 
 cd ios
 xcodegen generate
+
+# Compiled packages live in a shared derived-data directory (see xcode-cache.sh), under a lock.
+# shellcheck source=xcode-cache.sh
+. "$ROOT/.mason/scripts/xcode-cache.sh"
+DD=$(shared_dir ios-dd "$ROOT/kit/Package.resolved" 2>/dev/null) || DD=""
+if [ -z "$DD" ] || ! acquire_lock "$DD"; then
+  echo "xcode cache unavailable or busy: building into private DerivedData"
+  DD=DerivedData
+fi
+# ARCHS=arm64: ci.yml still builds x86_64 too, so an x86_64-only failure is caught there, not here.
+# (With a generic/ destination ONLY_ACTIVE_ARCH has no active arch to pick; ARCHS does the narrowing.)
 xcodebuild \
   -project ReelVault.xcodeproj \
   -scheme ReelVault \
   -sdk iphonesimulator \
   -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath DerivedData \
+  -derivedDataPath "$DD" \
   -clonedSourcePackagesDirPath "$CACHE_ROOT/SourcePackages" \
   CODE_SIGNING_ALLOWED=NO \
+  ARCHS=arm64 \
+  ONLY_ACTIVE_ARCH=YES \
   build
 echo IOS-BUILD-OK
