@@ -81,6 +81,10 @@ patterns = [
 
 [train.notes]
 style = "changelog"
+footer = ".mason/notes-footer.md"
+
+[train.drafts]
+keep = 8
 
 [[train.destinations]]
 kind = "github-draft"
