@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+task = 2555
+project = "reelvault"
+head = "0374173a35450a3913101fb45b5b17d70cfc3903"
+step = "explore"
+title = "build fails on 166fda5163"
+body = """
+`build` fails on `166fda51636c398915173aef2dd74f70aafad259` (the merge base of task #2530 in reelvault), so it fails for every task that runs `kotlin-test` there. Tasks that hit it are excused (it fails without their change) until this lands. This task's own test step is not excused for it: `build` must pass.
+
+Command at the base:
+'''
+./gradlew :shared:test :kotlin-desktop:test :android:testDebugUnitTest --no-daemon 2>&1
+'''
+
+Output tail:
+'''
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Could not determine the dependencies of task ':android:testDebugUnitTest'.
+> SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable or by setting the sdk.dir path in your project's local properties file at '/Volumes/rp/mn/node/work/ad7507fdc188cdd0/reelvault/reelvault-slot-3/local.properties'.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 51s
+'''
+
+Filed by the known-red ledger (decision 0225). Reds of the same class at this base are added to this task rather than filed again (decision 0505).
+
+Exit script: it runs `gradle`, so it must start with the skip guard of scripts/exit/s79.sh: print a reason and `exit 0` when `MASON_SKIP_COMPOSE` is set or `gradle` is missing."""
+expect = ["""The result takes the owner's correction into account: marmot has had an Android SDK all along (ANDROID_HOME=/Volumes/rp/git/android-sdk in its node plist). The node passed it to no job because kotlin-build and kotlin-test did not list it in needs. reelvault develop 5610e4d adds needs = ["env:ANDROID_HOME"] to both suites. Rebase onto develop and run th"""]
