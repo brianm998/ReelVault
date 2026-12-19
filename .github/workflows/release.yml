@@ -550,7 +550,11 @@ jobs:
   release-publish:
     name: Upload to draft release
     runs-on: ubuntu-latest
-    if: needs.version.outputs.dry_run != 'true'
+    # Needs an explicit status check: with a bare `if:` GitHub ANDs in an implicit
+    # success(), which is false when any ancestor job was skipped. On a dispatch
+    # `ci` is skipped (and is an ancestor via core), so the bare form skipped this
+    # job on every real MASON build.
+    if: ${{ !cancelled() && needs.version.outputs.dry_run != 'true' && needs.core.result == 'success' && needs['kotlin-desktop'].result == 'success' && needs['app-macos'].result == 'success' }}
     needs: [version, core, kotlin-desktop, app-macos]
     permissions:
       contents: write
