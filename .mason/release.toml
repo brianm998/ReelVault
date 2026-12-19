@@ -1,6 +1,6 @@
 # Release configuration for ReelVault (MASON docs/releases.md, "Release configuration").
 # One train: every build gets a GitHub draft (desktop + server packages + AAB), the iOS app
-# goes to TestFlight and Android to the Play internal track. Manual builds only for now.
+# goes to TestFlight and Android to the Play internal track. Manual builds, plus the automatic schedule below.
 schema = 1
 
 [[train]]
@@ -85,6 +85,13 @@ footer = ".mason/notes-footer.md"
 
 [train.drafts]
 keep = 8
+
+# Automatic builds: nightly at 03:30 local time, plus one whenever the queue drains, never
+# closer than 12 h apart. Inert until the train has a build that ended ready.
+[train.schedule]
+at = "03:30"
+when_drained = true
+min_gap = "12h"
 
 [[train.destinations]]
 kind = "github-draft"
