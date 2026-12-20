@@ -87,17 +87,27 @@ jobs:
     name: Archive & upload to TestFlight
     needs: [version, ci]
     if: ${{ !cancelled() && needs.version.result == 'success' && contains(fromJSON('["success","skipped"]'), needs.ci.result) }}
-    runs-on: macos-latest
+    runs-on: xcode-27
     env:
       REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
 
     steps:
       - uses: actions/checkout@v4
 
-      # grpc-swift v2 needs the iOS 18 SDK → Xcode 16+.
+      # grpc-swift v2 needs the iOS 18 SDK → Xcode 16+ (Xcode 27 satisfies it;
+      # App Store Connect requires the iOS 27 SDK from April 2027, ITMS-90725).
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: "27.2"
+
+      - name: Require iOS 27 SDK
+        run: |
+          v=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iphoneos SDK $v"
+          if [ "${v%%.*}" -lt 27 ]; then
+            echo "::error::iPhoneOS SDK $v is older than 27 (ITMS-90725)"
+            exit 1
+          fi
 
       # The app links the embedded Rust core as ReelVaultCore.xcframework
       # (gitignored build artifact). Build it (release) before archiving — it

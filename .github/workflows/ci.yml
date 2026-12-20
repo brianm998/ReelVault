@@ -171,15 +171,16 @@ jobs:
   # ── SwiftUI iOS: simulator build check (no signing) ──────────────────────
   ios:
     name: iOS Swift build
-    runs-on: macos-latest
+    runs-on: xcode-27
 
     steps:
       - uses: actions/checkout@v4
 
-      # grpc-swift v2 needs the iOS 18 SDK → Xcode 16+.
+      # grpc-swift v2 needs the iOS 18 SDK → Xcode 16+ (Xcode 27 satisfies it;
+      # App Store Connect requires the iOS 27 SDK from April 2027, ITMS-90725).
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: latest-stable
+          xcode-version: "27.2"
 
       # The app links the embedded Rust core as ReelVaultCore.xcframework
       # (gitignored build artifact). Build it before xcodebuild — it needs the
