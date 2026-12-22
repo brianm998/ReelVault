@@ -90,6 +90,7 @@ jobs:
     runs-on: xcode-27
     env:
       REELVAULT_BUILD_NUMBER: ${{ needs.version.outputs.build }}
+      REELVAULT_VERSION: ${{ needs.version.outputs.version }}
 
     steps:
       - uses: actions/checkout@v4
@@ -191,6 +192,9 @@ jobs:
             > "$RUNNER_TEMP/private_keys/AuthKey_${KEY_ID}.p8"
 
       # ── Archive + export ──────────────────────────────────────────────────
+      # project.yml's versions are placeholders for local builds. MARKETING_VERSION
+      # is passed too: a dry run builds the next version from a tree that has no
+      # bump commit yet.
       - name: Archive
         env:
           TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -205,6 +209,8 @@ jobs:
           -derivedDataPath DerivedData
           DEVELOPMENT_TEAM="$TEAM_ID"
           IOS_PROVISION_PROFILE_SPECIFIER="$PROFILE_NAME"
+          CURRENT_PROJECT_VERSION="$REELVAULT_BUILD_NUMBER"
+          MARKETING_VERSION="$REELVAULT_VERSION"
           archive
         working-directory: ios
 
@@ -241,6 +247,13 @@ jobs:
           -archivePath "$RUNNER_TEMP/ReelVault.xcarchive"
           -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
           -exportPath "$RUNNER_TEMP/export"
+
+      # Runs on dry runs too, so a wrong number fails before a real build.
+      - name: Verify .ipa version and build number
+        run: |
+          # shellcheck disable=SC2012
+          IPA=$(ls "$RUNNER_TEMP"/export/*.ipa | head -1)
+          bash scripts/ci/verify-ipa-version.sh "$IPA" "$REELVAULT_BUILD_NUMBER" "$REELVAULT_VERSION"
 
       - name: Upload to TestFlight
         if: needs.version.outputs.dry_run != 'true'

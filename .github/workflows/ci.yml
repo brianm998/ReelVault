@@ -146,6 +146,10 @@ jobs:
           key: ci-swift-v2-${{ hashFiles('macos/Package.resolved') }}
           restore-keys: ci-swift-v2-
 
+      # Needs plutil, so it runs on macOS.
+      - name: Test the .ipa version check
+        run: bash scripts/ci/test-verify-ipa-version.sh
+
       - name: Build
         run: swift build
         working-directory: macos
